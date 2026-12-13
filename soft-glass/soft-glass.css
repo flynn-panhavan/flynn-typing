@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SOFT GLASS  v1.5  soft-glass.css   (the look of Lotus English)
+   SOFT GLASS  v1.6  soft-glass.css   (the look of Lotus English)
    One stylesheet: fonts, tokens, accents, base, components, feedback (toasts, confirm dialogs), app shell, dashboard, auth, landing, motion.
    <html data-accent="teal|terracotta|blue|lavender" data-theme="light|dark" data-motion="calm|full">
    All attributes are optional. Default: teal accent, warm ivory (light) or warm charcoal (dark), full spring motion.
@@ -570,3 +570,34 @@ button.sg-chip{cursor:pointer}button.sg-chip:hover{background:var(--hover);color
 .sg-skel{border-radius:8px;background:var(--surface-2);animation:sg-skel 1.2s ease-in-out infinite alternate}
 @keyframes sg-skel{to{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.sg-skel{animation:none}}
+
+/* ==== v1.6: file import (upload zone, upload button, page-wide drop) ==== */
+/* <label class="sg-upload"><input class="sg-upload-input" type="file" multiple accept=".pdf,.epub"> icon + text + button </label>
+   The label opens the file dialog; soft-glass.js adds drag and drop, a type and size check, and SGS.upload.progress(). */
+.sg-upload-input{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sg-upload{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border:1.5px dashed var(--border-strong);border-radius:var(--radius);background:var(--surface);color:var(--text);cursor:pointer;transition:border-color .15s,background .15s,box-shadow .2s}
+.sg-upload:hover{border-color:var(--accent);background:var(--highlight-gradient)}
+.sg-upload:has(.sg-upload-input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.sg-upload.is-drag{border-style:solid;border-color:var(--accent);background:var(--accent-soft);box-shadow:var(--ring)}
+.sg-upload .sg-icon-chip{flex:none}
+.sg-upload-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.sg-upload-t strong{font-size:14px;font-weight:700}
+.sg-upload-t small{color:var(--muted);font-size:12.5px;line-height:1.4}
+.sg-upload .sg-meter{display:none;margin-top:6px}
+.sg-upload.is-busy{cursor:progress;pointer-events:none;border-style:solid;border-color:var(--border-strong)}
+.sg-upload.is-busy .sg-meter{display:block}
+.sg-upload.sm{padding:10px 14px;gap:10px}
+@media (max-width:560px){.sg-upload{flex-wrap:wrap}.sg-upload>.sg-btn{width:100%}}
+/* Button form for a top bar or toolbar: <label class="sg-btn primary sg-upload-btn"><input class="sg-upload-input" type="file"> <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Import files </label> (drop "primary" when another button on the screen is the primary one) */
+.sg-upload-btn{cursor:pointer;position:relative}
+.sg-upload-btn:has(.sg-upload-input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.sg-upload-btn.is-drag{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)}
+.sg-upload-btn.is-busy{pointer-events:none;opacity:.7}
+/* Full-page drop target, made by SGS.upload.page(input) while files are dragged over the window */
+.sg-upload-page{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px;background:var(--scrim);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:none;animation:sg-fade .15s ease-out}
+.sg-upload-page-card{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:420px;padding:36px 32px;border:2px dashed var(--accent);border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-lg);text-align:center}
+.sg-upload-page-card .sg-icon-chip{width:56px;height:56px;font-size:22px}
+.sg-upload-page-card strong{font-size:18px}
+.sg-upload-page-card span{color:var(--muted);font-size:13.5px}
+@media (prefers-reduced-motion:reduce){.sg-upload,.sg-upload-page{animation:none;transition:none}}
+:root[data-motion="calm"] .sg-upload-page{animation:none}

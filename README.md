@@ -24,8 +24,9 @@ The admin is panha.flynnman@gmail.com, with a verified email. To change it, edit
     js/firebase-config.js    your Firebase web config
     js/router.js             smooth page changes (swaps the page in place, no reload)
     icons/, favicon.ico      app icon (tab, bookmarks, phone home screen)
+    js/levels.js             XP, levels, ranks and achievements (kept per account)
     js/cloud.js              sign-in state, live result sync, live site settings
-    js/auth|account|admin.js the three account pages
+    js/auth|verify|account|admin.js sign in, check-your-email, profile and admin pages
     js/test|data|keyboard.js the typing test
     js/vendor/               Firebase SDK 12.19.0 (compat: app, auth, database)
     database.rules.json      who may read and write what (Realtime Database)
@@ -35,7 +36,10 @@ The admin is panha.flynnman@gmail.com, with a verified email. To change it, edit
 - Guests keep results in the browser. On sign-in they move to the account.
 - Sign-in is required by default; Admin > Site can allow guests. It hides the test in the page only; the data is protected by the rules.
 - WPM = correct characters / 5 / minutes. Tab or Esc restarts from the typing box.
-- Data lives in the Realtime Database: `config/app` (site settings), `users/{uid}` (profile, `blocked`) and `results/{uid}/{timestamp}`.
+- Data lives in the Realtime Database: `config/app` (site settings), `users/{uid}` (profile, `bio`, `blocked`), `photos/{uid}` (profile photo, small JPEG data URL) `results/{uid}/{timestamp}` and `progress/{uid}` (XP, level counters, unlocked achievements).
 - It is live: results show up on your other devices as soon as a test ends, admin site settings reach open pages at once, and a blocked user is signed out immediately.
 - Moving from the earlier Firestore version: nothing is copied over automatically. Results still held in a browser upload on the next sign-in; the rest start fresh.
 - Page changes are smooth: `js/router.js` swaps the page body in place and keeps the sidebar and Firebase connection alive. A page script that adds a `window`/`document` listener or a timer should register it with `FTR.listen(...)` / `FTR.cleanup(...)` so it is removed when you leave the page. If anything fails, it falls back to a normal page load (and always does when opened as a plain file).
+
+## Levels
+Each finished test earns XP (characters typed, an accuracy bonus or penalty, personal best, first test of the day, day streak). Level L costs 100 + 40 x (L-1) XP; ranks change at levels 5, 10, 20, 30, 45, 65 and 90. Progress lives in one small record per account (`progress/{uid}`), so it keeps growing after old results roll out of the 200-result history. The first time an account opens the app its saved history is credited. XP is calculated in the browser, so it is a motivator, not a competition-grade score.

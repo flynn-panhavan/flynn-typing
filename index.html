@@ -25,10 +25,12 @@
     <a class="sg-brand" href="index.html"><span class="sg-logo"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></span> Flynn Typing</a>
     <a class="sg-nav-b" href="index.html" aria-current="page"><i class="fa-solid fa-keyboard" aria-hidden="true"></i><span>Practice</span></a>
     <a class="sg-nav-b" href="pages/progress.html"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Progress</span></a>
+    <a class="sg-nav-b" href="pages/levels.html"><i class="fa-solid fa-medal" aria-hidden="true"></i><span>Levels</span></a>
     <a class="sg-nav-b" href="pages/keyboard.html"><i class="fa-solid fa-map" aria-hidden="true"></i><span>Layout</span></a>
-    <a class="sg-nav-b" href="pages/settings.html"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+    <span class="sg-cap side-cap">Account</span>
     <a class="sg-nav-b" href="pages/account.html"><i class="fa-solid fa-user" aria-hidden="true"></i><span>Account</span></a>
-    <a class="sg-nav-b nav-admin" id="nav-admin" href="pages/admin.html" hidden><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Admin</span></a>
+    <a class="sg-nav-b" href="pages/settings.html"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+    <a class="sg-nav-b nav-admin" id="nav-admin" href="pages/admin.html" hidden><i class="fa-solid fa-user-shield" aria-hidden="true"></i><span>Admin</span></a>
   </nav>
   <div class="sg-main">
     <header class="sg-bar sg-glass sg-top">
@@ -54,13 +56,20 @@
 <section class="sg-card" aria-label="Test">
   <div class="meta"><span class="sg-badge accent" id="lt">Khmer</span><button type="button" class="sg-btn sm ghost" id="rs"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>Restart</button></div>
   <div class="play" id="play">
-    <div id="live" class="sg-mono"></div>
-    <div id="stage"><div id="words" lang="km"></div></div>
+    <div class="livebar" aria-hidden="false">
+      <div id="live" class="sg-mono" aria-live="off"></div>
+      <div class="lstats" id="lstats"><span><em>wpm</em><b id="lw">0</b></span><span><em>acc</em><b id="la">100%</b></span></div>
+    </div>
+    <div class="prog" id="prog" aria-hidden="true"><i id="pg"></i></div>
+    <div class="stagewrap">
+      <div id="stage"><div id="words" lang="km"></div></div>
+      <div class="fo" id="fo" aria-hidden="true"><i class="fa-solid fa-arrow-pointer"></i> Click here or start typing to focus</div>
+    </div>
   </div>
   <div id="res" hidden></div>
 </section>
 <section class="sg-card kbc" id="kbc" aria-label="On-screen keyboard"><div id="kb" lang="km" aria-hidden="true"></div></section>
-<p class="sg-small foot"><kbd>Tab</kbd> restart · <kbd>Enter</kbd> finish zen · Switch your computer to the Khmer keyboard first. AltGr = Right Alt (or Ctrl+Alt on Windows).</p>
+<p class="sg-small foot"><kbd>Tab</kbd> restart <span class="dot">·</span> <kbd>Esc</kbd> reset <span class="dot">·</span> <kbd>Enter</kbd> finish zen <span class="dot">·</span> Switch your computer to the Khmer keyboard first. AltGr = Right Alt (or Ctrl+Alt on Windows).</p>
 <input id="inp" aria-label="Typing input" autocomplete="off" autocapitalize="off" spellcheck="false">
       </div>
     </main>
@@ -72,6 +81,7 @@
 <script src="js/firebase-config.js"></script>
 <script src="js/store.js"></script>
 <script src="js/cloud.js"></script>
+<script src="js/levels.js"></script>
 <script src="js/router.js"></script>
 <script src="js/data.js"></script>
 <script src="js/keyboard.js"></script>

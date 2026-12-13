@@ -13,7 +13,7 @@ const S={mode:'time',time:30,count:25,punct:false,nums:false,cat:'consonants',cu
  if(![10,25,50,100].includes(S.count))S.count=25;
  showKb=p.showKb!==false;}
 const save=()=>FT.setPrefs({...S,showKb});
-let W=[],idx=0,run=false,fin=false,t0=0,tm=null,tot=0,err=0,okc=0,prev=0;
+let W=[],idx=0,run=false,fin=false,t0=0,tm=null,tot=0,err=0,okc=0,prev=0,samples=[],lastSec=0,lastTot=0,lastErr=0;
 function gen(n){const a=[];for(let i=0;i<n;i++){let w=WORDS[Math.random()*WORDS.length|0];
  if(S.nums&&Math.random()<.15)w=String(1+Math.random()*999|0).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
  if(S.punct&&Math.random()<.12)w+='។';a.push(w)}return a}
@@ -44,7 +44,8 @@ function paint(i,v,st){
 function sc(){const e=$('w'+idx);if(!e)return;const lh=parseFloat(getComputedStyle($('words')).lineHeight);const r=Math.round(e.offsetTop/lh);$('words').style.transform=r>1?'translateY('+(-(r-1)*lh)+'px)':'none'}
 function nh(v){const t=W[idx];if(!t||!t.startsWith(v)){hint(null);return}hint(v===t?(idx<W.length-1?' ':null):t.slice(v.length))}
 function setup(){
- clearInterval(tm);run=fin=false;idx=tot=err=okc=prev=0;t0=0;
+ clearInterval(tm);run=fin=false;idx=tot=err=okc=prev=0;t0=0;samples=[];lastSec=lastTot=lastErr=0;
+ $('pg').style.transform='scaleX(0)';$('lw').textContent='0';$('la').textContent='100%';$('lstats').hidden=S.mode==='zen';document.body.classList.remove('typing');
  $('res').hidden=true;$('play').hidden=false;$('inp').value='';$('words').innerHTML='';$('words').style.transform='none';
  if(S.mode==='time')W=gen(120);else if(S.mode==='words')W=gen(S.count);
  else if(S.mode==='quote')W=QUOTES[Math.random()*QUOTES.length|0].split(/\s+/);
@@ -57,26 +58,77 @@ function setup(){
 }
 function commit(t,last){
  const ok=t===W[idx];if(ok)okc+=[...t].length+1;tot++;
- paint(idx,null,ok?1:0);idx++;prev=0;$('inp').value='';
+ paint(idx,null,ok?1:0);idx++;prev=0;$('inp').value='';if(S.mode==='words')$('live').textContent=idx+'/'+W.length;
  if(S.mode==='time'&&W.length-idx<30){const n=W.length;W.push(...gen(60));build(n)}
  if(idx>=W.length||last)return finish();
  paint(idx,'');sc();nh('');
 }
+const curOk=()=>{const v=$('inp').value;return okc+(S.mode!=='zen'&&W[idx]&&v&&W[idx].startsWith(v)?[...v].length:0)};
+const accNow=()=>tot?Math.max(0,Math.round(100*(1-err/tot))):100;
+function liveStats(s){
+ const m=Math.max(s,1)/60;
+ $('lw').textContent=run?Math.round(curOk()/5/m):0;$('la').textContent=accNow()+'%';
+}
+function sample(s){
+ const n=Math.floor(s);if(n<1||n<=lastSec)return;
+ const m=n/60,span=Math.max(n-lastSec,1)/60;
+ samples.push({s:n,wpm:Math.round(curOk()/5/m),raw:Math.round(tot/5/m),inst:Math.round((tot-lastTot)/5/span),err:err-lastErr});
+ lastSec=n;lastTot=tot;lastErr=err;
+}
+function progress(s){
+ let f=0;
+ if(S.mode==='time')f=s/S.time;else if(S.mode!=='zen'&&W.length)f=idx/W.length;
+ $('pg').style.transform='scaleX('+Math.min(1,Math.max(0,f))+')';
+}
 function tick(){const s=(Date.now()-t0)/1000;
+ sample(s);progress(s);if(S.mode!=='zen')liveStats(s);
  if(S.mode==='time'){const r=S.time-s;$('live').textContent=Math.max(0,Math.ceil(r));if(r<=0)finish()}
  else if(S.mode==='words')$('live').textContent=idx+'/'+W.length}
-function stat(label,value,icon){
- return '<div class="sg-stat"><span class="sg-icon-chip"><i class="fa-solid fa-'+icon+'" aria-hidden="true"></i></span><div class="sg-stat-body"><span class="sg-stat-label">'+label+'</span><span class="sg-stat-value">'+value+'</span></div></div>'}
+function chart(){
+ if(samples.length<2)return '';
+ const W_=640,H_=220,L=40,R=12,T=12,B=26,pw=W_-L-R,ph=H_-T-B,n=samples.length;
+ const top=Math.max(10,Math.ceil(Math.max(...samples.map(x=>Math.max(x.wpm,x.raw)))*1.15/10)*10);
+ const X=k=>L+(n===1?0:k/(n-1)*pw),Y=v=>T+ph-(v/top)*ph;
+ const line=key=>samples.map((x,k)=>(k?'L':'M')+X(k).toFixed(1)+' '+Y(x[key]).toFixed(1)).join(' ');
+ let g='';
+ for(let k=0;k<=4;k++){const v=top/4*k,y=Y(v);g+='<line x1="'+L+'" x2="'+(W_-R)+'" y1="'+y+'" y2="'+y+'" class="gl"/><text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" class="gt">'+Math.round(v)+'</text>'}
+ const step=Math.max(1,Math.ceil(n/8));
+ samples.forEach((x,k)=>{if((k%step===0&&n-1-k>=step/2)||k===n-1)g+='<text x="'+X(k)+'" y="'+(H_-6)+'" text-anchor="middle" class="gt">'+x.s+'s</text>'});
+ const dots=samples.map((x,k)=>x.err>0?'<circle cx="'+X(k)+'" cy="'+Y(x.raw)+'" r="'+Math.min(6,3+x.err)+'" class="ed"><title>'+x.err+' mistake'+(x.err>1?'s':'')+' at '+x.s+'s</title></circle>':'').join('');
+ return '<svg class="wchart" viewBox="0 0 '+W_+' '+H_+'" role="img" aria-label="Words per minute over time">'+g+'<path d="'+line('raw')+'" class="lr"/><path d="'+line('wpm')+'" class="lw"/>'+dots+'</svg>'+
+  '<div class="legend"><span><i class="sw w"></i>WPM</span><span><i class="sw r"></i>Raw</span><span><i class="sw e"></i>Mistake</span></div>';
+}
+function consistency(){
+ const a=samples.map(x=>x.inst).filter(v=>v>0);if(a.length<3)return null;
+ const mean=a.reduce((p,c)=>p+c,0)/a.length,sd=Math.sqrt(a.reduce((p,c)=>p+(c-mean)**2,0)/a.length);
+ return Math.max(0,Math.round(100*(1-sd/mean)));
+}
+function item(label,value,sub){return '<div class="ri"><span class="rl">'+label+'</span><span class="rv sg-mono">'+value+'</span>'+(sub?'<span class="rs">'+sub+'</span>':'')+'</div>'}
 function finish(){
- if(fin)return;fin=true;clearInterval(tm);
+ if(fin)return;fin=true;clearInterval(tm);document.body.classList.remove('typing');
  let sec=(Date.now()-t0)/1000;if(S.mode==='time')sec=S.time;
  const v=$('inp').value;
  if(S.mode==='zen'){okc=[...v].length;tot=okc}else if(W[idx]&&W[idx].startsWith(v))okc+=[...v].length;
  const m=Math.max(sec,1)/60,wpm=Math.round(okc/5/m),raw=Math.round(tot/5/m),acc=tot?Math.max(0,Math.round(100*(1-err/tot))):100;
  const detail=S.mode==='time'?S.time+' s':S.mode==='words'?S.count+' words':S.mode==='learn'?catLabel():'';
- FT.addResult({t:Date.now(),mode:S.mode,detail,wpm,raw,acc,chars:okc,sec:Math.round(sec),err});
+ const prior=FT.history().filter(r=>r.mode===S.mode&&(r.detail||'')===detail&&r.mode!=='zen');
+ const best=prior.length?Math.max(...prior.map(r=>r.wpm)):0,pb=S.mode!=='zen'&&wpm>0&&wpm>best;
+ const con=S.mode==='zen'?null:consistency();
+ const res={t:Date.now(),mode:S.mode,detail,wpm,raw,acc,chars:okc,sec:Math.round(sec),err};
+ /* score first: a first-time backfill reads the saved history, which must not include this test yet */
+ const lvl=FTL.record(res,{pb,con});
+ FT.addResult(res);
  $('play').hidden=true;$('res').hidden=false;
- $('res').innerHTML='<div class="sg-stats is-even cols-3">'+stat('WPM',wpm,'gauge-high')+stat('Accuracy',acc+'%','bullseye')+stat('Raw WPM',raw,'bolt')+stat('Correct chars',okc,'check')+stat('Time',Math.round(sec)+' s','clock')+stat('Mistakes',err,'xmark')+'</div><div class="actions"><button type="button" class="sg-btn primary" id="nx"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>Next test</button><a class="sg-btn" href="pages/progress.html">See progress</a></div>';
+ const label=(MODES.find(x=>x[0]===S.mode)||[])[2]+(detail?' · '+detail:'');
+ let h='';
+ if(S.mode==='zen')h+='<div class="rh"><div class="hero"><span class="rl">Characters</span><span class="big sg-mono">'+okc+'</span></div><div class="hero"><span class="rl">Time</span><span class="big sg-mono">'+Math.round(sec)+'<small>s</small></span></div></div>';
+ else h+='<div class="rh"><div class="hero"><span class="rl">wpm</span><span class="big sg-mono">'+wpm+'</span>'+(pb?'<span class="pb"><i class="fa-solid fa-trophy" aria-hidden="true"></i> New personal best</span>':(best?'<span class="rs">Best '+best+'</span>':''))+'</div><div class="hero"><span class="rl">accuracy</span><span class="big sg-mono">'+acc+'<small>%</small></span></div></div>';
+ h+=chart();
+ h+='<div class="rg">'+(S.mode==='zen'?'':item('Raw',raw,'all keystrokes')+item('Consistency',con==null?'–':con+'%','steadiness'))+item('Characters',okc+'<span class="sl">/</span>'+err,'correct / mistakes')+item('Time',Math.round(sec)+'s')+item('Test','<span class="tx">'+esc(label)+'</span>')+'</div>';
+ h+=FTL.resultHtml(lvl);
+ h+='<div class="actions"><button type="button" class="sg-btn primary" id="nx"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>Next test <kbd>Tab</kbd></button><a class="sg-btn" href="pages/progress.html">See progress</a></div>';
+ $('res').innerHTML=h;
+ FTL.announce(lvl);
  $('nx').onclick=setup;hint(null);$('nx').focus({preventScroll:true});
 }
 function kbState(){
@@ -84,7 +136,7 @@ function kbState(){
 }
 $('inp').addEventListener('input',()=>{
  if(fin)return;const v=$('inp').value;
- if(!run){run=true;t0=Date.now();tm=setInterval(tick,100)}
+ if(!run){run=true;t0=Date.now();tm=setInterval(tick,100);document.body.classList.add('typing')}
  if(S.mode==='zen'){$('words').textContent=v;const c=document.createElement('b');c.className='car';$('words').appendChild(c);$('live').textContent=[...v].length+' chars · Enter to finish';return}
  if(v.includes(' ')){const t=v.split(' ')[0];if(!t){$('inp').value='';return}commit(t);return}
  if(v.length>prev){tot++;if(!W[idx].startsWith(v))err++}
@@ -92,7 +144,7 @@ $('inp').addEventListener('input',()=>{
  if(idx===W.length-1&&v===W[idx]&&S.mode!=='time')commit(v,true);
 });
 $('rs').onclick=setup;$('stage').onclick=()=>$('inp').focus();
-$('inp').onfocus=()=>$('stage').classList.add('on');$('inp').onblur=()=>$('stage').classList.remove('on');
+$('inp').onfocus=()=>{$('stage').classList.add('on');$('fo').hidden=true};$('inp').onblur=()=>{$('stage').classList.remove('on');if(!fin)$('fo').hidden=false};
 $('bp').onclick=()=>{S.punct=!S.punct;save();ui();setup()};$('bn').onclick=()=>{S.nums=!S.nums;save();ui();setup()};
 $('ca').onclick=()=>{S.custom=$('ct').value;save();setup()};$('ct').value=S.custom;
 $('kbt').onclick=()=>{showKb=!showKb;save();kbState();if(!showKb)hint(null);else nh($('inp').value)};

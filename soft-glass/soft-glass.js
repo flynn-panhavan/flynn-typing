@@ -1,4 +1,4 @@
-/* Soft Glass v1.5 soft-glass.js: appearance (theme, accent, motion, Khmer help) saved in localStorage.
+/* Soft Glass v1.6 soft-glass.js: appearance (theme, accent, motion, Khmer help) saved in localStorage.
    Plain script, no dependencies. Window API: SGS.appearance.get() / .set({theme, accent, motion, kh}) / .reset().
    Markup hooks (all optional):
      [data-sg-theme-toggle]      button: flips light / dark (aria-pressed is true when dark)
@@ -8,6 +8,10 @@
      [data-sg-kh-toggle]         checkbox or button: show or hide Khmer help (.sg-kh)
      [data-sg-nav] > a|button    sidebar: the clicked item gets aria-current="page" (not the brand link or the .sg-side-foot user card, v1.4)
      .sg-tabs > button           sliding tabs (any number of buttons, add .sm for a compact one): sets --n, --i, data-i and aria-selected. SGS.tabs.init(root) for tabs added later (v1.5)
+     .sg-upload, .sg-upload-btn  file import (v1.6): drag and drop onto a label that holds <input class="sg-upload-input" type="file">; the file type (accept) and
+                                 size (data-sg-max="50" in MB) are checked on drop, then the input fires a normal change event.
+         SGS.upload.progress(zone, {value: 0..1, label}) shows a progress bar and locks the zone; SGS.upload.progress(zone, null) resets it.
+         SGS.upload.page(input, {title, hint}) makes the whole window a drop target with an overlay while files are dragged over it.
      .sg-select > select         dropdown: upgraded to a button + listbox (keyboard, type-ahead, groups, icons).
                                  <option data-icon="globe" data-desc="Short hint">. API: SGS.select.init(root) / .refresh(select)
    Feedback (v1.2):
@@ -561,3 +565,89 @@ document.addEventListener("keydown", function (e) {
   var to = { ArrowDown: (i + 1) % n, ArrowUp: i < 1 ? n - 1 : i - 1, Home: 0, End: n - 1 }[e.key];
   if (to !== undefined) { e.preventDefault(); items[to].focus(); }
 });
+
+/* file import (v1.6): drag and drop for .sg-upload and .sg-upload-btn, page-wide drop, progress */
+(function () {
+  "use strict";
+  function accepts(f, acc) {
+    if (!acc) return true;
+    return acc.split(",").some(function (a) {
+      a = a.trim().toLowerCase(); if (!a) return false;
+      if (a.charAt(0) === ".") return f.name.toLowerCase().slice(-a.length) === a;
+      if (a.slice(-2) === "/*") return (f.type || "").indexOf(a.slice(0, -1)) === 0;
+      return f.type === a;
+    });
+  }
+  /* Filters dropped files by accept and data-sg-max, puts the rest into the input and fires change. */
+  function give(input, list) {
+    var max = (parseFloat(input.dataset.sgMax) || 0) * 1048576, ok = [], bad = [];
+    Array.prototype.forEach.call(list, function (f) {
+      if (!input.multiple && ok.length) return;
+      if (!accepts(f, input.accept)) bad.push(f.name + " (type not supported)");
+      else if (max && f.size > max) bad.push(f.name + " (over " + input.dataset.sgMax + " MB)");
+      else ok.push(f);
+    });
+    if (bad.length && window.SGS && SGS.toast) SGS.toast({ type: "warn", title: ok.length ? "Some files were skipped" : "Nothing was imported",
+      message: bad.slice(0, 3).join(", ") + (bad.length > 3 ? " and " + (bad.length - 3) + " more" : ""), key: "upload" });
+    if (!ok.length) return;
+    try {
+      var dt = new DataTransfer(); ok.forEach(function (f) { dt.items.add(f); });
+      input.files = dt.files; input.dispatchEvent(new Event("change", { bubbles: true }));
+    } catch (e) {}
+  }
+  var hasFiles = function (e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0; };
+  var zoneOf = function (t) { return t.closest && t.closest(".sg-upload,.sg-upload-btn"); };
+  var inputOf = function (z) { return z.querySelector('input[type="file"]'); };
+  var over = null;
+  document.addEventListener("dragover", function (e) {
+    var z = zoneOf(e.target);
+    if (!z || !hasFiles(e) || z.classList.contains("is-busy")) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = "copy";
+    if (over && over !== z) over.classList.remove("is-drag");
+    z.classList.add("is-drag"); over = z;
+  });
+  document.addEventListener("dragleave", function (e) {
+    var z = zoneOf(e.target);
+    if (z && !z.contains(e.relatedTarget)) { z.classList.remove("is-drag"); if (over === z) over = null; }
+  });
+  document.addEventListener("drop", function (e) {
+    var z = zoneOf(e.target);
+    if (!z || !hasFiles(e)) return;
+    e.preventDefault(); z.classList.remove("is-drag"); over = null;
+    var i = inputOf(z); if (i && !z.classList.contains("is-busy")) give(i, e.dataTransfer.files);
+  });
+  var upload = {
+    progress: function (zone, p) {
+      if (!zone) return;
+      var t = zone.querySelector(".sg-upload-t small"), m = zone.querySelector(".sg-meter");
+      if (!p) {
+        zone.classList.remove("is-busy"); zone.removeAttribute("aria-busy");
+        if (t && zone.dataset.sgHint != null) t.textContent = zone.dataset.sgHint;
+        return;
+      }
+      if (t && zone.dataset.sgHint == null) zone.dataset.sgHint = t.textContent;
+      zone.classList.add("is-busy"); zone.setAttribute("aria-busy", "true");
+      if (m) m.style.setProperty("--value", Math.round(Math.max(0, Math.min(1, p.value || 0)) * 100) + "%");
+      if (t && p.label) t.textContent = p.label;
+    },
+    page: function (input, o) {
+      o = o || {};
+      var box = document.createElement("div"), n = 0;
+      box.className = "sg-upload-page"; box.hidden = true; box.setAttribute("role", "status");
+      box.innerHTML = '<div class="sg-upload-page-card"><span class="sg-icon-chip"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></span><strong></strong><span></span></div>';
+      box.querySelector("strong").textContent = o.title || "Drop files to import";
+      box.querySelector("span:last-child").textContent = o.hint || "Release anywhere on the page.";
+      document.body.appendChild(box);
+      window.addEventListener("dragenter", function (e) { if (hasFiles(e) && !zoneOf(e.target)) { n++; box.hidden = false; } else if (hasFiles(e)) { box.hidden = true; } });
+      window.addEventListener("dragleave", function (e) { if (hasFiles(e)) { n = Math.max(0, n - 1); if (!n) box.hidden = true; } });
+      window.addEventListener("dragover", function (e) { if (hasFiles(e) && !zoneOf(e.target)) e.preventDefault(); });
+      window.addEventListener("drop", function (e) {
+        n = 0; box.hidden = true;
+        if (!hasFiles(e) || zoneOf(e.target)) return;
+        e.preventDefault(); if (!document.querySelector("dialog[open]")) give(input, e.dataTransfer.files);
+      });
+      return box;
+    }
+  };
+  if (window.SGS) window.SGS.upload = upload; else window.SGS = { upload: upload };
+})();

@@ -81,6 +81,13 @@ const FTC=(()=>{
    loadSite();
    auth.onAuthStateChanged(async u=>{
     if(!u){unwatch();user=null;FT.setUid('');emit();return}
+    /* the database rules read email_verified from the sign-in token, which can be older than the account:
+       refresh it so a freshly verified admin is not refused */
+    if((u.email||'').toLowerCase()===ADMIN){
+     try{if(!u.emailVerified)await u.reload();
+      const r=await u.getIdTokenResult();
+      if(u.emailVerified&&r.claims.email_verified!==true)await u.getIdToken(true)}catch(e){}
+    }
     let ok=true;
     try{ok=await profile(u);if(!ok)notice='This account is blocked. Contact the site admin.'}
     catch(e){if(denied(e)){ok=false;notice='New accounts are turned off, or the database rules are not published yet.'}}

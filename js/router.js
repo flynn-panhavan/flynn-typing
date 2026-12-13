@@ -12,8 +12,8 @@ const FTR=(()=>{
  /* FTC.on subscriptions belong to the page that made them */
  if(typeof FTC!=='undefined'){const on=FTC.on;FTC.on=f=>{const off=on(f);api.cleanup(off);return off}}
 
- const SKIP=/(?:^|\/)(?:firebase[\w.-]*|store|cloud|router|shell|soft-glass)\.js$/;
- const PAGE=/(?:^|\/)(?:index|pages\/(?:progress|keyboard|settings|account|admin))\.html$|\/$/;
+ const SKIP=/(?:^|\/)(?:firebase[\w.-]*|store|cloud|levels|router|shell|soft-glass)\.js$/;
+ const PAGE=/(?:^|\/)(?:index|pages\/(?:progress|levels|keyboard|settings|account|admin))\.html$|\/$/;
  const shell=u=>u.origin===location.origin&&PAGE.test(u.pathname);
  const key=u=>u.origin+u.pathname;
  const cache=new Map();
