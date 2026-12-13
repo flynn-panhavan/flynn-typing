@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in · Flynn Typing</title>
+<meta name="description" content="Flynn Typing: a Khmer typing test with the NiDA keyboard layout.">
+<script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
+<script>try{if(localStorage.getItem("flynn-typing.side")==="hidden")document.documentElement.classList.add("hide-side")}catch(e){}</script>
+<link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/fontawesome.min.css">
+<link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/solid.min.css">
+<link rel="stylesheet" href="../soft-glass/soft-glass.css">
+<link rel="stylesheet" href="../css/app.css">
+<script src="../soft-glass/soft-glass.js" defer></script>
+</head>
+<body>
+<div class="sg-auth">
+  <section class="sg-brand-panel" aria-label="About the app">
+    <span class="sg-orb o1" aria-hidden="true"></span><span class="sg-orb o2" aria-hidden="true"></span>
+    <div class="sg-brand-name"><span class="sg-logo"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></span> Flynn Typing</div>
+    <div class="sg-pitch"><h2>Type Khmer with confidence.</h2><p>Practise on the NiDA layout and watch your speed grow.</p>
+      <ul><li><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> Six practice modes</li><li><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Lessons for every key row</li><li><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Progress saved on every device</li></ul></div>
+    <span></span>
+  </section>
+  <main class="sg-auth-main"><div class="sg-auth-wrap">
+    <div class="sg-tabs" role="tablist"><button type="button" role="tab" id="au-in" aria-selected="true">Sign in</button><button type="button" role="tab" id="au-up" aria-selected="false">Create account</button></div>
+    <form class="sg-auth-card" id="au-form" novalidate>
+      <h1 class="sg-h1 sm" id="au-title">Welcome back</h1>
+      <div class="sg-note warn" id="au-setup" hidden>Accounts aren't set up yet. <a class="sg-link" href="admin.html">Admin setup</a></div>
+      <div class="sg-note warn" id="au-file" hidden>Sign-in needs a web server. Don't open this page as a file.</div>
+      <div class="sg-note" id="au-closed" hidden>New accounts are turned off.</div>
+      <div class="sg-note danger" id="au-error" role="alert" hidden></div>
+      <div class="sg-field" id="w-nm" hidden><label class="sg-label" for="nm">Full name</label><input id="nm" class="sg-input" type="text" autocomplete="name" aria-describedby="e-nm"><div class="sg-field-msg bad" id="e-nm" hidden></div></div><div class="sg-field" id="w-em"><label class="sg-label" for="em">Email</label><input id="em" class="sg-input" type="email" autocomplete="email" aria-describedby="e-em"><div class="sg-field-msg bad" id="e-em" hidden></div></div><div class="sg-field" id="w-pw"><label class="sg-label" for="pw">Password</label><input id="pw" class="sg-input" type="password" autocomplete="current-password" aria-describedby="e-pw"><div class="sg-field-msg bad" id="e-pw" hidden></div></div><div class="sg-field" id="w-pw2" hidden><label class="sg-label" for="pw2">Confirm password</label><input id="pw2" class="sg-input" type="password" autocomplete="new-password" aria-describedby="e-pw2"><div class="sg-field-msg bad" id="e-pw2" hidden></div></div>
+      <label class="sg-small"><input type="checkbox" id="au-show"> Show password</label>
+      <button type="button" class="sg-btn ghost sm" id="au-forgot">Forgot password?</button>
+      <button class="sg-btn primary lg block" type="submit" id="au-submit">Sign in</button>
+      <div class="sg-or">or</div>
+      <button type="button" class="sg-btn lg block" id="au-google"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>Continue with Google</button>
+      <a class="sg-btn lg block ghost" href="../index.html">Continue as guest</a>
+    </form>
+  </div></main>
+</div>
+<script src="../js/vendor/firebase-app-compat.js"></script>
+<script src="../js/vendor/firebase-auth-compat.js"></script>
+<script src="../js/vendor/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/cloud.js"></script>
+<script src="../js/auth.js"></script>
+</body>
+</html>

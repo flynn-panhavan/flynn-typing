@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Settings · Flynn Typing</title>
+<meta name="description" content="Flynn Typing: a Khmer typing test with the NiDA keyboard layout.">
+<script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
+<script>try{if(localStorage.getItem("flynn-typing.side")==="hidden")document.documentElement.classList.add("hide-side")}catch(e){}</script>
+<link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/fontawesome.min.css">
+<link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/solid.min.css">
+<link rel="stylesheet" href="../soft-glass/soft-glass.css">
+<link rel="stylesheet" href="../css/app.css">
+<script src="../soft-glass/soft-glass.js" defer></script>
+</head>
+<body>
+<div class="sg-app">
+  <nav class="sg-side" aria-label="Main" data-sg-nav>
+    <a class="sg-brand" href="../index.html"><span class="sg-logo"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></span> Flynn Typing</a>
+    <a class="sg-nav-b" href="../index.html"><i class="fa-solid fa-keyboard" aria-hidden="true"></i><span>Practice</span></a>
+    <a class="sg-nav-b" href="../pages/progress.html"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Progress</span></a>
+    <a class="sg-nav-b" href="../pages/keyboard.html"><i class="fa-solid fa-map" aria-hidden="true"></i><span>Layout</span></a>
+    <a class="sg-nav-b" href="../pages/settings.html" aria-current="page"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+    <a class="sg-nav-b" href="account.html"><i class="fa-solid fa-user" aria-hidden="true"></i><span>Account</span></a>
+    <a class="sg-nav-b nav-admin" id="nav-admin" href="admin.html" hidden><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Admin</span></a>
+  </nav>
+  <div class="sg-main">
+    <header class="sg-bar sg-glass sg-top">
+      <span class="top-start"><button class="sg-icon-btn" type="button" id="side-toggle" aria-label="Hide sidebar" aria-expanded="true"><i class="fa-solid fa-bars" aria-hidden="true"></i></button><span class="sg-top-title">Settings</span></span>
+      <button class="sg-icon-btn" type="button" data-sg-theme-toggle aria-label="Dark mode" aria-pressed="false"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+    </header>
+    <main class="sg-page">
+      <div class="sg-stack">
+<div class="sg-page-head"><div><h1 class="sg-h1 sm">Settings</h1><p class="sg-sub">How Flynn Typing looks and what it keeps. <span class="sg-kh" lang="km">ការកំណត់</span></p></div></div>
+<section class="sg-group is-caps" aria-labelledby="ap"><header id="ap"><i class="fa-solid fa-palette" aria-hidden="true"></i> Appearance</header>
+<div class="sg-row"><div><strong>Theme</strong><div class="sg-small">System follows your device.</div></div><div class="sg-seg" role="group" aria-label="Theme"><button type="button" data-sg-theme="system"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i> System</button><button type="button" data-sg-theme="light"><i class="fa-solid fa-sun" aria-hidden="true"></i> Light</button><button type="button" data-sg-theme="dark"><i class="fa-solid fa-moon" aria-hidden="true"></i> Dark</button></div></div>
+<div class="sg-row"><div><strong>Accent colour</strong><div class="sg-small">Used for buttons and highlights.</div></div><div class="sg-swatches" role="group" aria-label="Accent colour"><button type="button" class="sg-swatch" data-sg-accent="teal" aria-label="Teal"></button><button type="button" class="sg-swatch" data-sg-accent="terracotta" aria-label="Terracotta"></button><button type="button" class="sg-swatch" data-sg-accent="blue" aria-label="Blue"></button><button type="button" class="sg-swatch" data-sg-accent="lavender" aria-label="Lavender"></button></div></div>
+<div class="sg-row"><div><strong>Motion</strong><div class="sg-small">Calm removes bounces and pulses.</div></div><div class="sg-seg" role="group" aria-label="Motion"><button type="button" data-sg-motion="full">Full</button><button type="button" data-sg-motion="calm">Calm</button></div></div>
+<div class="sg-row"><div><strong>Khmer help</strong><div class="sg-small">Show Khmer text under English headings.</div></div><label class="sg-switch"><input type="checkbox" data-sg-kh-toggle aria-label="Khmer help"><i></i></label></div>
+</section>
+<section class="sg-group is-caps" aria-labelledby="pr"><header id="pr"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Practice</header>
+<div class="sg-row"><div><strong>Keyboard hint</strong><div class="sg-small">Show the on-screen keyboard and the next key.</div></div><label class="sg-switch"><input type="checkbox" id="kb-pref" aria-label="Keyboard hint"><i></i></label></div>
+</section>
+<section class="sg-group is-caps" aria-labelledby="da"><header id="da"><i class="fa-solid fa-database" aria-hidden="true"></i> Data and privacy</header>
+<div class="sg-row"><div><strong>Storage</strong><div class="sg-small">Results stay in this browser. When you sign in, they are also saved to your account.</div></div><a class="sg-btn sm" href="account.html"><i class="fa-solid fa-user" aria-hidden="true"></i>Account</a></div>
+<div class="sg-row"><div><strong>Download a backup</strong><div class="sg-small">Save your results as a file you keep.</div></div><button type="button" class="sg-btn sm" id="export"><i class="fa-solid fa-download" aria-hidden="true"></i>Download</button></div>
+</section>
+<section class="sg-group is-danger is-caps" aria-labelledby="dz"><header id="dz"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Danger zone</header>
+<div class="sg-row"><div><strong>Clear results</strong><div class="sg-small">Removes your whole test history.</div></div><button type="button" class="sg-btn sm danger-outline" id="clear" data-sg-confirm="Every saved test result will be removed. Your settings stay." data-sg-title="Clear all results?" data-sg-tone="danger" data-sg-confirm-label="Clear results" data-sg-toast="Results cleared"><i class="fa-solid fa-eraser" aria-hidden="true"></i>Clear results</button></div>
+<div class="sg-row"><div><strong>Reset appearance</strong><div class="sg-small">Back to system theme, teal accent and full motion.</div></div><button type="button" class="sg-btn sm danger-outline" id="reset-look" data-sg-confirm="Theme, accent colour, motion and Khmer help return to their defaults." data-sg-title="Reset appearance?" data-sg-tone="warn" data-sg-confirm-label="Reset" data-sg-toast="Appearance reset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Reset</button></div>
+</section>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="../js/vendor/firebase-app-compat.js"></script>
+<script src="../js/vendor/firebase-auth-compat.js"></script>
+<script src="../js/vendor/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/cloud.js"></script>
+<script src="../js/settings.js"></script>
+<script src="../js/shell.js"></script>
+</body>
+</html>

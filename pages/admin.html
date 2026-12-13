@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin · Flynn Typing</title>
+<meta name="description" content="Flynn Typing: a Khmer typing test with the NiDA keyboard layout.">
+<script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
+<script>try{if(localStorage.getItem("flynn-typing.side")==="hidden")document.documentElement.classList.add("hide-side")}catch(e){}</script>
+<link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/fontawesome.min.css">
+<link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/solid.min.css">
+<link rel="stylesheet" href="../soft-glass/soft-glass.css">
+<link rel="stylesheet" href="../css/app.css">
+<script src="../soft-glass/soft-glass.js" defer></script>
+</head>
+<body>
+<div class="sg-app">
+  <nav class="sg-side" aria-label="Main" data-sg-nav>
+    <a class="sg-brand" href="../index.html"><span class="sg-logo"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></span> Flynn Typing</a>
+    <a class="sg-nav-b" href="../index.html"><i class="fa-solid fa-keyboard" aria-hidden="true"></i><span>Practice</span></a>
+    <a class="sg-nav-b" href="../pages/progress.html"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Progress</span></a>
+    <a class="sg-nav-b" href="../pages/keyboard.html"><i class="fa-solid fa-map" aria-hidden="true"></i><span>Layout</span></a>
+    <a class="sg-nav-b" href="../pages/settings.html"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+    <a class="sg-nav-b" href="account.html"><i class="fa-solid fa-user" aria-hidden="true"></i><span>Account</span></a>
+    <a class="sg-nav-b nav-admin" id="nav-admin" href="admin.html" aria-current="page" hidden><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Admin</span></a>
+  </nav>
+  <div class="sg-main">
+    <header class="sg-bar sg-glass sg-top">
+      <span class="top-start"><button class="sg-icon-btn" type="button" id="side-toggle" aria-label="Hide sidebar" aria-expanded="true"><i class="fa-solid fa-bars" aria-hidden="true"></i></button><span class="sg-top-title">Admin</span></span>
+      <button class="sg-icon-btn" type="button" data-sg-theme-toggle aria-label="Dark mode" aria-pressed="false"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+    </header>
+    <main class="sg-page">
+      <div class="sg-stack">
+<div class="sg-page-head"><div><h1 class="sg-h1 sm">Admin</h1><p class="sg-sub">Manage the site from here. <span class="sg-kh" lang="km">ការគ្រប់គ្រង</span></p></div></div>
+<section class="sg-card sg-empty" id="gate" hidden><p id="gate-text"></p><a class="sg-btn" id="gate-link" href="auth.html"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>Continue</a></section>
+<div class="sg-tabs" id="tabs" role="tablist" aria-label="Admin sections" hidden><button type="button" role="tab" id="t-site" hidden>Site</button><button type="button" role="tab" id="t-content" hidden>Content</button><button type="button" role="tab" id="t-users" hidden>Users</button><button type="button" role="tab" id="t-firebase" hidden>Firebase</button></div>
+
+<div class="sg-stack" id="p-site" hidden><form class="sg-stack" id="site-form"><section class="sg-group">
+<div class="sg-row"><div><strong>Allow new accounts</strong><div class="sg-small">Turn off to stop new people joining.</div></div><label class="sg-switch"><input type="checkbox" id="allow" aria-label="Allow new accounts"><i></i></label></div>
+<div class="sg-row"><div><strong>Require sign-in to practice</strong><div class="sg-small">Guests are sent to the sign-in page.</div></div><label class="sg-switch"><input type="checkbox" id="require" aria-label="Require sign-in to practice"><i></i></label></div>
+</section><section class="sg-card"><div class="sg-field"><label class="sg-label" for="news">Announcement on the practice page</label><input class="sg-input" id="news" maxlength="200" placeholder="Leave empty for none"></div><div class="sg-form-actions"><button type="submit" class="sg-btn primary" id="save-site" disabled><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>Save site settings</button></div></section></form></div>
+<div class="sg-stack" id="p-content" hidden><form class="sg-card" id="content-form"><div class="sg-field"><label class="sg-label" for="words">Extra words (separated by spaces)</label><textarea class="sg-input tall" id="words" lang="km"></textarea></div>
+<div class="sg-field"><label class="sg-label" for="quotes">Extra quotes (one per line)</label><textarea class="sg-input tall" id="quotes" lang="km"></textarea></div>
+<label class="sg-small"><input type="checkbox" id="replace"> Use only my words and quotes, not the built-in ones</label>
+<div class="sg-form-actions"><button type="submit" class="sg-btn primary" id="save-content" disabled><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>Save content</button></div></form></div>
+<section class="sg-stack" id="p-users" hidden>
+<div class="sg-toolbar"><input class="sg-input grow" type="search" id="find" placeholder="Search name or email" aria-label="Search users"><span class="sg-toolbar-count" id="ucount" role="status"></span><button type="button" class="sg-btn sm" id="refresh"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>Refresh</button></div>
+<div class="sg-table-wrap"><table class="sg-table"><thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Joined</th><th scope="col">Last seen</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="urows"></tbody></table></div>
+<p class="sg-small">Blocking stops saving and signs the user out on their next visit. To delete a sign-in completely, use Authentication in the Firebase console.</p>
+</section>
+<div class="sg-stack" id="p-firebase" hidden>
+<form class="sg-card" id="cfg-form"><div class="meta"><h2 class="sg-h2">Connection</h2><span class="sg-badge" id="cfg-src"></span></div>
+<div class="sg-field"><label class="sg-label" for="cfg">Firebase web config</label><textarea class="sg-input code" id="cfg" spellcheck="false" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, authDomain: &quot;…&quot;, projectId: &quot;…&quot;, appId: &quot;…&quot; };"></textarea><div class="sg-field-msg bad" id="cfg-error" role="alert" hidden>Paste a config with apiKey, authDomain, projectId and appId.</div></div>
+<div class="actions tight"><button type="submit" class="sg-btn primary"><i class="fa-solid fa-plug" aria-hidden="true"></i>Use in this browser</button><button type="button" class="sg-btn" id="cfg-download"><i class="fa-solid fa-download" aria-hidden="true"></i>Download firebase-config.js</button><button type="button" class="sg-btn danger-ghost" id="cfg-remove" hidden>Remove from this browser</button></div></form>
+<section class="sg-panel"><div class="sg-panel-head"><h2>Set up once</h2></div><div class="sg-panel-body"><ol>
+<li>In the Firebase console, create a project and add a Web app.</li><li>Authentication: turn on Email/Password and Google.</li><li>Firestore Database: create it, open Rules, paste the rules below and publish.</li>
+<li>Paste the web config above, then create your account with the admin email and verify it (or use Google).</li><li>Download firebase-config.js, replace the file in <code>js/</code> and upload the site so everyone gets it.</li><li>Authentication, Settings, Authorized domains: add your website.</li></ol></div></section>
+<details class="sg-panel"><summary class="sg-panel-head">Security rules</summary><div class="sg-panel-body"><button type="button" class="sg-btn sm" id="copy-rules"><i class="fa-solid fa-copy" aria-hidden="true"></i>Copy rules</button><pre class="code" id="rules" tabindex="0"></pre></div></details>
+</div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="../js/vendor/firebase-app-compat.js"></script>
+<script src="../js/vendor/firebase-auth-compat.js"></script>
+<script src="../js/vendor/firebase-firestore-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/cloud.js"></script>
+<script src="../js/rules.js"></script>
+<script src="../js/admin.js"></script>
+<script src="../js/shell.js"></script>
+</body>
+</html>

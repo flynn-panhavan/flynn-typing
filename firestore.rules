@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'panha.flynnman@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function signupOpen() {
+      return !exists(/databases/$(database)/documents/config/app)
+        || get(/databases/$(database)/documents/config/app).data.get('allowSignup', true) != false;
+    }
+    function active(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('blocked', false) != true;
+    }
+
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && (signupOpen() || isAdmin())
+        && request.resource.data.keys().hasOnly(['name', 'email', 'createdAt', 'lastSeen'])
+        && request.resource.data.email == request.auth.token.email;
+      allow update: if (isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'email', 'lastSeen'])
+          && request.resource.data.email == request.auth.token.email)
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['blocked']));
+
+      match /results/{id} {
+        allow read, delete: if isOwner(uid) || isAdmin();
+        allow create, update: if isOwner(uid) && active(uid)
+          && request.resource.data.keys().hasOnly(['t', 'mode', 'detail', 'wpm', 'raw', 'acc', 'chars', 'sec', 'err'])
+          && request.resource.data.t is int
+          && request.resource.data.wpm is number;
+      }
+    }
+  }
+}
