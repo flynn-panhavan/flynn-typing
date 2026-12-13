@@ -16,13 +16,13 @@ function mode(next){
  ['nm','em','pw','pw2'].forEach(i=>error(i,''));say('');
  $('au-in').setAttribute('aria-selected',!up);$('au-up').setAttribute('aria-selected',up);
 }
-const site=()=>{const off=FT.site().allowSignup===false;document.querySelector('.sg-tabs').hidden=off;$('au-closed').hidden=!off;if(off&&up)mode(false)};
+const site=()=>{$('au-guest').hidden=FT.site().requireSignIn!==false;const off=FT.site().allowSignup===false;document.querySelector('.sg-tabs').hidden=off;$('au-closed').hidden=!off;if(off&&up)mode(false)};
 window.addEventListener('ft:site',site);site();
 $('au-in').onclick=()=>mode(false);$('au-up').onclick=()=>mode(true);
 $('au-show').onchange=e=>{$('pw').type=$('pw2').type=e.target.checked?'text':'password'};
 if(!FTC.auth){$('au-setup').hidden=false;document.querySelectorAll('#au-form input,#au-submit,#au-google,#au-forgot').forEach(e=>e.disabled=true)}
 if(location.protocol==='file:')$('au-file').hidden=false;
-FTC.on(u=>{if(u&&!working)location.replace('account.html');else if(!u&&FTC.notice)say(FTC.notice)});
+FTC.on(u=>{if(u&&!working)location.replace('../index.html');else if(!u&&FTC.notice)say(FTC.notice)});
 async function run(button,fn){
  say('');working=true;SGS.busy(button,true);
  try{await fn();location.replace('../index.html')}

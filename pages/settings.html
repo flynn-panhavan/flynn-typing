@@ -7,13 +7,14 @@
 <meta name="description" content="Flynn Typing: a Khmer typing test with the NiDA keyboard layout.">
 <script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
 <script>try{if(localStorage.getItem("flynn-typing.side")==="hidden")document.documentElement.classList.add("hide-side")}catch(e){}</script>
+<script>/* sign-in first: leave before the page paints */try{if(!JSON.parse(localStorage.getItem("flynn-typing.uid")||'""')&&JSON.parse(localStorage.getItem("flynn-typing.site")||"{}").requireSignIn!==false)location.replace("auth.html")}catch(e){}</script>
 <link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/fontawesome.min.css">
 <link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/solid.min.css">
 <link rel="stylesheet" href="../soft-glass/soft-glass.css">
 <link rel="stylesheet" href="../css/app.css">
 <script src="../soft-glass/soft-glass.js" defer></script>
 </head>
-<body>
+<body data-gate>
 <div class="sg-app">
   <nav class="sg-side" aria-label="Main" data-sg-nav>
     <a class="sg-brand" href="../index.html"><span class="sg-logo"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></span> Flynn Typing</a>
@@ -55,7 +56,7 @@
 </div>
 <script src="../js/vendor/firebase-app-compat.js"></script>
 <script src="../js/vendor/firebase-auth-compat.js"></script>
-<script src="../js/vendor/firebase-firestore-compat.js"></script>
+<script src="../js/vendor/firebase-database-compat.js"></script>
 <script src="../js/firebase-config.js"></script>
 <script src="../js/store.js"></script>
 <script src="../js/cloud.js"></script>

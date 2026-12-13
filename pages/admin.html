@@ -37,7 +37,7 @@
 
 <div class="sg-stack" id="p-site" hidden><form class="sg-stack" id="site-form"><section class="sg-group">
 <div class="sg-row"><div><strong>Allow new accounts</strong><div class="sg-small">Turn off to stop new people joining.</div></div><label class="sg-switch"><input type="checkbox" id="allow" aria-label="Allow new accounts"><i></i></label></div>
-<div class="sg-row"><div><strong>Require sign-in to practice</strong><div class="sg-small">Guests are sent to the sign-in page.</div></div><label class="sg-switch"><input type="checkbox" id="require" aria-label="Require sign-in to practice"><i></i></label></div>
+<div class="sg-row"><div><strong>Require sign-in to practice</strong><div class="sg-small">Turn off to let guests type without an account.</div></div><label class="sg-switch"><input type="checkbox" id="require" aria-label="Require sign-in to practice"><i></i></label></div>
 </section><section class="sg-card"><div class="sg-field"><label class="sg-label" for="news">Announcement on the practice page</label><input class="sg-input" id="news" maxlength="200" placeholder="Leave empty for none"></div><div class="sg-form-actions"><button type="submit" class="sg-btn primary" id="save-site" disabled><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>Save site settings</button></div></section></form></div>
 <div class="sg-stack" id="p-content" hidden><form class="sg-card" id="content-form"><div class="sg-field"><label class="sg-label" for="words">Extra words (separated by spaces)</label><textarea class="sg-input tall" id="words" lang="km"></textarea></div>
 <div class="sg-field"><label class="sg-label" for="quotes">Extra quotes (one per line)</label><textarea class="sg-input tall" id="quotes" lang="km"></textarea></div>
@@ -50,10 +50,10 @@
 </section>
 <div class="sg-stack" id="p-firebase" hidden>
 <form class="sg-card" id="cfg-form"><div class="meta"><h2 class="sg-h2">Connection</h2><span class="sg-badge" id="cfg-src"></span></div>
-<div class="sg-field"><label class="sg-label" for="cfg">Firebase web config</label><textarea class="sg-input code" id="cfg" spellcheck="false" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, authDomain: &quot;…&quot;, projectId: &quot;…&quot;, appId: &quot;…&quot; };"></textarea><div class="sg-field-msg bad" id="cfg-error" role="alert" hidden>Paste a config with apiKey, authDomain, projectId and appId.</div></div>
+<div class="sg-field"><label class="sg-label" for="cfg">Firebase web config</label><textarea class="sg-input code" id="cfg" spellcheck="false" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, authDomain: &quot;…&quot;, databaseURL: &quot;…&quot;, projectId: &quot;…&quot;, appId: &quot;…&quot; };"></textarea><div class="sg-field-msg bad" id="cfg-error" role="alert" hidden>Paste a config with apiKey, authDomain, projectId and appId.</div></div>
 <div class="actions tight"><button type="submit" class="sg-btn primary"><i class="fa-solid fa-plug" aria-hidden="true"></i>Use in this browser</button><button type="button" class="sg-btn" id="cfg-download"><i class="fa-solid fa-download" aria-hidden="true"></i>Download firebase-config.js</button><button type="button" class="sg-btn danger-ghost" id="cfg-remove" hidden>Remove from this browser</button></div></form>
 <section class="sg-panel"><div class="sg-panel-head"><h2>Set up once</h2></div><div class="sg-panel-body"><ol>
-<li>In the Firebase console, create a project and add a Web app.</li><li>Authentication: turn on Email/Password and Google.</li><li>Firestore Database: create it, open Rules, paste the rules below and publish.</li>
+<li>In the Firebase console, create a project and add a Web app.</li><li>Authentication: turn on Email/Password and Google.</li><li>Realtime Database: create it, open Rules, paste the rules below and publish. Keep the databaseURL in your web config (the console shows it on the Realtime Database page).</li>
 <li>Paste the web config above, then create your account with the admin email and verify it (or use Google).</li><li>Download firebase-config.js, replace the file in <code>js/</code> and upload the site so everyone gets it.</li><li>Authentication, Settings, Authorized domains: add your website.</li></ol></div></section>
 <details class="sg-panel"><summary class="sg-panel-head">Security rules</summary><div class="sg-panel-body"><button type="button" class="sg-btn sm" id="copy-rules"><i class="fa-solid fa-copy" aria-hidden="true"></i>Copy rules</button><pre class="code" id="rules" tabindex="0"></pre></div></details>
 </div>
@@ -63,7 +63,7 @@
 </div>
 <script src="../js/vendor/firebase-app-compat.js"></script>
 <script src="../js/vendor/firebase-auth-compat.js"></script>
-<script src="../js/vendor/firebase-firestore-compat.js"></script>
+<script src="../js/vendor/firebase-database-compat.js"></script>
 <script src="../js/firebase-config.js"></script>
 <script src="../js/store.js"></script>
 <script src="../js/cloud.js"></script>

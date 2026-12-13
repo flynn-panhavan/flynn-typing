@@ -13,7 +13,7 @@ FTC.on(u=>{
 const fail=e=>SGS.toast.error(e.message);
 $('name-form').onsubmit=async e=>{
  e.preventDefault();const n=$('nm').value.trim().slice(0,60),u=FTC.user;if(!n){$('nm').focus();return}
- try{await u.updateProfile({displayName:n});await FTC.db.collection('users').doc(u.uid).update({name:n});$('pname').textContent=n;SGS.avatar.render($('av'),{name:n,email:u.email,photo:u.photoURL});SGS.toast.ok('Name saved')}catch(x){fail(x)}
+ try{await u.updateProfile({displayName:n});await FTC.db.ref('users/'+u.uid).update({name:n});$('pname').textContent=n;SGS.avatar.render($('av'),{name:n,email:u.email,photo:u.photoURL});SGS.toast.ok('Name saved')}catch(x){fail(x)}
 };
 $('send').onclick=()=>FTC.user.sendEmailVerification().then(()=>SGS.toast.ok('Verification email sent')).catch(fail);
 $('check').onclick=async()=>{try{await FTC.user.reload();await FTC.auth.currentUser.getIdToken(true);location.reload()}catch(x){fail(x)}};
