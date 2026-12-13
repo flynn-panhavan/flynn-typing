@@ -97,7 +97,7 @@ $('bp').onclick=()=>{S.punct=!S.punct;save();ui();setup()};$('bn').onclick=()=>{
 $('ca').onclick=()=>{S.custom=$('ct').value;save();setup()};$('ct').value=S.custom;
 $('kbt').onclick=()=>{showKb=!showKb;save();kbState();if(!showKb)hint(null);else nh($('inp').value)};
 /* Tab / Esc restart from the typing box; elsewhere Tab keeps moving focus so the menu stays reachable */
-document.addEventListener('keydown',e=>{
+FTR.listen(document,'keydown',e=>{
  const at=e.target,typing=at===$('inp')||at===document.body||at.id==='nx';
  if((e.key==='Tab'&&!e.shiftKey||e.key==='Escape')&&typing){e.preventDefault();setup();return}
  if(e.key==='Enter'&&at===$('inp')&&S.mode==='zen'&&run&&!fin){e.preventDefault();finish();return}
@@ -111,6 +111,7 @@ function applySite(){
  QUOTES.splice(0,QUOTES.length,...(c.replace&&q.length?q:[...BASE.q,...q]));
  $('news').textContent=c.announcement||'';$('news').hidden=!c.announcement;
 }
-window.addEventListener('ft:site',()=>{applySite();if(!run)setup()});
+FTR.listen(window,'ft:site',()=>{applySite();if(!run)setup()});
+FTR.cleanup(()=>clearInterval(tm));
 applySite();
 buildKb();kbState();ui();setup();

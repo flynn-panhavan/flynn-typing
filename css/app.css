@@ -45,3 +45,10 @@ pre.code{overflow:auto;max-height:340px;background:var(--surface-2);border-radiu
 .rowact{display:flex;gap:6px;flex-wrap:wrap}
 @media (max-width:820px){.sg-side .nav-admin{display:none}}
 .sg-card>.sg-form-actions,.sg-card form>.sg-form-actions{margin-top:12px}
+
+/* page change: a soft fade-in and a thin progress line if a page is slow to arrive */
+.sg-page.ft-enter{animation:ft-in .24s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ft-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sg-page:focus{outline:none}
+.ft-busy::before{content:"";position:fixed;z-index:200;top:0;left:0;height:3px;width:100%;background:var(--accent);transform-origin:left;animation:ft-load 1.2s ease-out forwards}
+@keyframes ft-load{from{transform:scaleX(.05)}to{transform:scaleX(.85)}}

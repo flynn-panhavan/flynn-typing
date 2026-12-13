@@ -22,6 +22,8 @@ The admin is panha.flynnman@gmail.com, with a verified email. To change it, edit
 ## Files
     index.html, pages/       practice, progress, layout, settings, account, sign in, admin
     js/firebase-config.js    your Firebase web config
+    js/router.js             smooth page changes (swaps the page in place, no reload)
+    icons/, favicon.ico      app icon (tab, bookmarks, phone home screen)
     js/cloud.js              sign-in state, live result sync, live site settings
     js/auth|account|admin.js the three account pages
     js/test|data|keyboard.js the typing test
@@ -36,3 +38,4 @@ The admin is panha.flynnman@gmail.com, with a verified email. To change it, edit
 - Data lives in the Realtime Database: `config/app` (site settings), `users/{uid}` (profile, `blocked`) and `results/{uid}/{timestamp}`.
 - It is live: results show up on your other devices as soon as a test ends, admin site settings reach open pages at once, and a blocked user is signed out immediately.
 - Moving from the earlier Firestore version: nothing is copied over automatically. Results still held in a browser upload on the next sign-in; the rest start fresh.
+- Page changes are smooth: `js/router.js` swaps the page body in place and keeps the sidebar and Firebase connection alive. A page script that adds a `window`/`document` listener or a timer should register it with `FTR.listen(...)` / `FTR.cleanup(...)` so it is removed when you leave the page. If anything fails, it falls back to a normal page load (and always does when opened as a plain file).

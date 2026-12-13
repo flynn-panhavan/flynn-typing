@@ -26,4 +26,4 @@ $('filters').addEventListener('click',e=>{
  const b=e.target.closest('.sg-chip');if(!b)return;filter=b.dataset.mode;
  $('filters').querySelectorAll('.sg-chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render()});
 render();
-window.addEventListener('ft:synced',render);FTC.on(render);
+FTR.listen(window,'ft:synced',render);FTC.on(render);

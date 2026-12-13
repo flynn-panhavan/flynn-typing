@@ -8,6 +8,11 @@
 <script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
 <script>try{if(localStorage.getItem("flynn-typing.side")==="hidden")document.documentElement.classList.add("hide-side")}catch(e){}</script>
 <script>/* sign-in first: leave before the page paints */try{if(!JSON.parse(localStorage.getItem("flynn-typing.uid")||'""')&&JSON.parse(localStorage.getItem("flynn-typing.site")||"{}").requireSignIn!==false)location.replace("auth.html")}catch(e){}</script>
+<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#208179">
 <link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/fontawesome.min.css">
 <link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/solid.min.css">
 <link rel="stylesheet" href="../soft-glass/soft-glass.css">
@@ -50,6 +55,7 @@
 <script src="../js/firebase-config.js"></script>
 <script src="../js/store.js"></script>
 <script src="../js/cloud.js"></script>
+<script src="../js/router.js"></script>
 <script src="../js/progress.js"></script>
 <script src="../js/shell.js"></script>
 </body>

@@ -80,3 +80,4 @@ $('cfg-remove').onclick=()=>{try{localStorage.removeItem(FTC.LS)}catch(e){}locat
 $('rules').textContent=FT_RULES;
 $('copy-rules').onclick=()=>navigator.clipboard.writeText(FT_RULES).then(()=>SGS.toast.ok('Rules copied'),()=>SGS.toast.warn('Select the text and copy it.'));
 FTC.on(show);
+FTR.cleanup(()=>{if(stopUsers)stopUsers()});

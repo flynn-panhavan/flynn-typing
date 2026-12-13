@@ -5,7 +5,8 @@ const FTC=(()=>{
  let local=null;try{local=JSON.parse(localStorage.getItem(LS))}catch(e){}
  const source=valid(window.FT_FIREBASE_CONFIG)?'file':valid(local)?'browser':'';
  const config=source==='file'?window.FT_FIREBASE_CONFIG:source==='browser'?local:null;
- const root=document.querySelector('link[href$="css/app.css"]').getAttribute('href').replace('css/app.css','');
+ /* absolute, so it stays right after the router moves between /index.html and /pages/ */
+ const root=new URL(document.querySelector('link[href$="css/app.css"]').getAttribute('href').replace('css/app.css',''),document.baseURI).href;
  let auth=null,db=null,user=null,known=false,notice='';
  let stopResults=null,stopBlock=null;
  const subs=[];
@@ -14,7 +15,7 @@ const FTC=(()=>{
   get auth(){return auth},get db(){return db},get user(){return user},
   get notice(){return notice},
   isAdmin:()=>!!user&&(user.email||'').toLowerCase()===ADMIN&&user.emailVerified,
-  on(f){subs.push(f);if(known)f(user)},
+  on(f){subs.push(f);if(known)f(user);return()=>{const i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}},
   saveResult(r){
    if(!db||!user)return;const id=user.uid;
    db.ref('results/'+id+'/'+r.t).set(r)
