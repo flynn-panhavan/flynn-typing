@@ -1,6 +1,6 @@
 # Flynn Typing
 
-A Khmer typing test (NiDA layout) in the Soft Glass theme. Plain HTML, CSS and JavaScript: no build step.
+A Khmer and English typing test (Khmer NiDA layout and QWERTY) in the Soft Glass theme. Switch language with the first group in the top bar; English results are saved with `EN` in the detail, so personal bests stay separate. Plain HTML, CSS and JavaScript: no build step.
 
 ## Run
     python3 -m http.server 8000      then open http://localhost:8000
@@ -42,4 +42,8 @@ The admin is panha.flynnman@gmail.com, with a verified email. To change it, edit
 - Page changes are smooth: `js/router.js` swaps the page body in place and keeps the sidebar and Firebase connection alive. A page script that adds a `window`/`document` listener or a timer should register it with `FTR.listen(...)` / `FTR.cleanup(...)` so it is removed when you leave the page. If anything fails, it falls back to a normal page load (and always does when opened as a plain file).
 
 ## Levels
+The Levels page has a **Reset progress** panel: reset Level and XP, Achievements (with their counters) and/or Day streak. Test history is not deleted. A reset stamps `modes['rs.at']`, and the copy with the newer reset wins when devices sync, so old data cannot bring it back.
+
+Speed, accuracy and explorer achievements are counted per language (Khmer and English each have their own). Level, XP, tests, characters, time and streak are shared. English numbers are stored in the existing `modes` and `learn` maps (`en:time`, `en.best`, `EN · home row`), so the database rules did not change.
+
 Each finished test earns XP (characters typed, an accuracy bonus or penalty, personal best, first test of the day, day streak). Level L costs 100 + 40 x (L-1) XP; ranks change at levels 5, 10, 20, 30, 45, 65 and 90. Progress lives in one small record per account (`progress/{uid}`), so it keeps growing after old results roll out of the 200-result history. The first time an account opens the app its saved history is credited. XP is calculated in the browser, so it is a motivator, not a competition-grade score.

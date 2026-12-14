@@ -4,30 +4,34 @@ const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const seg=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('km',{granularity:'grapheme'}):null;
 function clusters(s){if(seg)return [...seg.segment(s)].map(x=>({t:x.segment,i:x.index}));let o=[],i=0;for(const c of s){o.push({t:c,i});i+=c.length}return o}
 const MODES=[['time','stopwatch','Time'],['words','font','Words'],['quote','quote-left','Quote'],['learn','graduation-cap','Learn'],['zen','mountain','Zen'],['custom','pen','Custom']];
-const S={mode:'time',time:30,count:25,punct:false,nums:false,cat:'consonants',custom:'ភាសាខ្មែរ ជាភាសា ដ៏ស្រស់ស្អាត។ ខ្ញុំ ស្រឡាញ់ ប្រទេស កម្ពុជា។'};
+const S={lang:'km',customEn:'Typing every day makes you faster and more accurate.',mode:'time',time:30,count:25,punct:false,nums:false,cat:'consonants',custom:'ភាសាខ្មែរ ជាភាសា ដ៏ស្រស់ស្អាត។ ខ្ញុំ ស្រឡាញ់ ប្រទេស កម្ពុជា។'};
+const en=()=>S.lang==='en',cats=()=>en()?CATS_EN:CATS,ck=()=>en()?'customEn':'custom';
 {const p=FT.prefs();
  for(const k of Object.keys(S))if(typeof p[k]===typeof S[k])S[k]=p[k];
  if(!MODES.some(m=>m[0]===S.mode))S.mode='time';
- if(!CATS.some(c=>c.id===S.cat))S.cat='consonants';
+ if(!['km','en'].includes(S.lang))S.lang='km';
+ if(!cats().some(c=>c.id===S.cat))S.cat=cats()[0].id;
  if(![15,30,60,120].includes(S.time))S.time=30;
  if(![10,25,50,100].includes(S.count))S.count=25;
  showKb=p.showKb!==false;}
 const save=()=>FT.setPrefs({...S,showKb});
 let W=[],idx=0,run=false,fin=false,t0=0,tm=null,tot=0,err=0,okc=0,prev=0,samples=[],lastSec=0,lastTot=0,lastErr=0;
-function gen(n){const a=[];for(let i=0;i<n;i++){let w=WORDS[Math.random()*WORDS.length|0];
- if(S.nums&&Math.random()<.15)w=String(1+Math.random()*999|0).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
- if(S.punct&&Math.random()<.12)w+='។';a.push(w)}return a}
+function gen(n){const a=[],L=en()?WORDS_EN:WORDS;for(let i=0;i<n;i++){let w=L[Math.random()*L.length|0];
+ if(S.nums&&Math.random()<.15)w=en()?String(1+Math.random()*999|0):String(1+Math.random()*999|0).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
+ if(S.punct&&Math.random()<.12)w+=en()?(Math.random()<.5?',':'.'):'។';a.push(w)}return a}
+function setLang(l){S.lang=l;if(!cats().some(c=>c.id===S.cat))S.cat=cats()[0].id;save();buildKb(l);$('ct').value=S[ck()];$('khnote').hidden=en();ui();setup()}
 function chip(p,t,on,f,icon){
  const b=document.createElement('button');b.type='button';b.className='sg-chip';b.setAttribute('aria-pressed',on);
  if(icon){const i=document.createElement('i');i.className='fa-solid fa-'+icon;i.setAttribute('aria-hidden','true');b.appendChild(i)}
  b.appendChild(document.createTextNode(t));b.onclick=f;p.appendChild(b)}
-const catLabel=()=>CATS.find(c=>c.id===S.cat).l;
+const catLabel=()=>cats().find(c=>c.id===S.cat).l;
 function ui(){
- const g2=$('g2'),g3=$('g3');g2.innerHTML='';g3.innerHTML='';
+ const g2=$('g2'),g3=$('g3'),gl=$('gl');g2.innerHTML='';g3.innerHTML='';gl.innerHTML='';
+ [['km','ខ្មែរ'],['en','English']].forEach(([l,t])=>chip(gl,t,S.lang===l,()=>{if(S.lang!==l)setLang(l)},'globe'));
  MODES.forEach(([m,i,l])=>chip(g2,l,S.mode===m,()=>{S.mode=m;save();ui();setup()},i));
- const o=S.mode==='time'?[[15,30,60,120],'time']:S.mode==='words'?[[10,25,50,100],'count']:S.mode==='learn'?[CATS.map(c=>c.id),'cat']:null;
+ const o=S.mode==='time'?[[15,30,60,120],'time']:S.mode==='words'?[[10,25,50,100],'count']:S.mode==='learn'?[cats().map(c=>c.id),'cat']:null;
  g3.hidden=!o;
- if(o)o[0].forEach(v=>chip(g3,o[1]==='cat'?CATS.find(c=>c.id===v).l:o[1]==='time'?v+' s':v+' words',S[o[1]]===v,()=>{S[o[1]]=v;save();ui();setup()}));
+ if(o)o[0].forEach(v=>chip(g3,o[1]==='cat'?cats().find(c=>c.id===v).l:o[1]==='time'?v+' s':v+' words',S[o[1]]===v,()=>{S[o[1]]=v;save();ui();setup()}));
  $('g1').hidden=!(S.mode==='time'||S.mode==='words');
  $('bp').setAttribute('aria-pressed',S.punct);$('bn').setAttribute('aria-pressed',S.nums);
  $('cu').hidden=S.mode!=='custom';
@@ -41,19 +45,33 @@ function paint(i,v,st){
  clusters(t).forEach(c=>{if(c.i+c.t.length<=ok)h+='<i class="c">'+esc(c.t)+'</i>';else{if(!car){h+='<b class="car"></b>';car=true}h+='<i'+(bad?' class="e"':'')+'>'+esc(c.t)+'</i>'}});
  if(!car)h+='<b class="car"></b>';e.innerHTML=h;
 }
-function sc(){const e=$('w'+idx);if(!e)return;const lh=parseFloat(getComputedStyle($('words')).lineHeight);const r=Math.round(e.offsetTop/lh);$('words').style.transform=r>1?'translateY('+(-(r-1)*lh)+'px)':'none'}
+/* single scrolling line: the caret stays pinned at a fixed spot (even at the start) and the words glide under it */
+let tx=0,tgt=0,raf=0,lastF=0;
+const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function put(){$('words').style.transform='translate3d('+tx.toFixed(2)+'px,0,0)'}
+function frame(now){
+ const dt=Math.min(64,now-(lastF||now-16));lastF=now;
+ tx+=(tgt-tx)*(1-Math.exp(-dt/85));
+ if(Math.abs(tgt-tx)<.15){tx=tgt;put();raf=0;lastF=0;return}
+ put();raf=requestAnimationFrame(frame)}
+function sc(snap){const w=$('words'),c=w.querySelector('.car');if(!c)return;
+ const x=c.getBoundingClientRect().left-w.getBoundingClientRect().left;
+ tgt=$('stage').clientWidth*.38-x;
+ if(snap===true||calm()){cancelAnimationFrame(raf);raf=0;lastF=0;tx=tgt;put();return}
+ if(!raf)raf=requestAnimationFrame(frame)}
 function nh(v){const t=W[idx];if(!t||!t.startsWith(v)){hint(null);return}hint(v===t?(idx<W.length-1?' ':null):t.slice(v.length))}
 function setup(){
  clearInterval(tm);run=fin=false;idx=tot=err=okc=prev=0;t0=0;samples=[];lastSec=lastTot=lastErr=0;
  $('pg').style.transform='scaleX(0)';$('lw').textContent='0';$('la').textContent='100%';$('lstats').hidden=S.mode==='zen';document.body.classList.remove('typing');
- $('res').hidden=true;$('play').hidden=false;$('inp').value='';$('words').innerHTML='';$('words').style.transform='none';
+ $('res').hidden=true;$('play').hidden=false;$('inp').value='';$('words').innerHTML='';tx=tgt=0;$('words').style.transform='none';
  if(S.mode==='time')W=gen(120);else if(S.mode==='words')W=gen(S.count);
- else if(S.mode==='quote')W=QUOTES[Math.random()*QUOTES.length|0].split(/\s+/);
- else if(S.mode==='learn')W=CATS.find(c=>c.id===S.cat).g();
- else if(S.mode==='custom')W=(S.custom.trim()||'ក').split(/\s+/);else W=[];
- $('lt').textContent='Khmer'+(S.mode==='learn'?' · '+catLabel():'');
+ else if(S.mode==='quote'){const Q=en()?QUOTES_EN:QUOTES;W=Q[Math.random()*Q.length|0].split(/\s+/)}
+ else if(S.mode==='learn')W=cats().find(c=>c.id===S.cat).g();
+ else if(S.mode==='custom')W=(S[ck()].trim()||(en()?'a':'ក')).split(/\s+/);else W=[];
+ $('words').lang=S.lang==='en'?'en':'km';$('lt').textContent=(en()?'English':'Khmer')+(S.mode==='learn'?' · '+catLabel():'');
  $('live').textContent=S.mode==='time'?S.time:S.mode==='words'?'0/'+W.length:S.mode==='zen'?'Zen · press Enter to finish':'';
  if(S.mode==='zen'){$('words').innerHTML='<b class="car"></b>';hint(null)}else{build(0);paint(0,'');nh('')}
+ sc(true);
  $('inp').focus({preventScroll:true});
 }
 function commit(t,last){
@@ -110,7 +128,8 @@ function finish(){
  const v=$('inp').value;
  if(S.mode==='zen'){okc=[...v].length;tot=okc}else if(W[idx]&&W[idx].startsWith(v))okc+=[...v].length;
  const m=Math.max(sec,1)/60,wpm=Math.round(okc/5/m),raw=Math.round(tot/5/m),acc=tot?Math.max(0,Math.round(100*(1-err/tot))):100;
- const detail=S.mode==='time'?S.time+' s':S.mode==='words'?S.count+' words':S.mode==='learn'?catLabel():'';
+ const d0=S.mode==='time'?S.time+' s':S.mode==='words'?S.count+' words':S.mode==='learn'?catLabel():'';
+ const detail=en()?(d0?'EN · '+d0:'English'):d0;
  const prior=FT.history().filter(r=>r.mode===S.mode&&(r.detail||'')===detail&&r.mode!=='zen');
  const best=prior.length?Math.max(...prior.map(r=>r.wpm)):0,pb=S.mode!=='zen'&&wpm>0&&wpm>best;
  const con=S.mode==='zen'?null:consistency();
@@ -135,9 +154,9 @@ function kbState(){
  $('kbc').hidden=!showKb;$('kbt').setAttribute('aria-pressed',showKb);
 }
 $('inp').addEventListener('input',()=>{
- if(fin)return;const v=$('inp').value;
+ if(fin)return;const v=$('inp').value.replace(/[\u200b\u00a0]/g,' ');/* Khmer keyboards may send a zero-width space on Space */
  if(!run){run=true;t0=Date.now();tm=setInterval(tick,100);document.body.classList.add('typing')}
- if(S.mode==='zen'){$('words').textContent=v;const c=document.createElement('b');c.className='car';$('words').appendChild(c);$('live').textContent=[...v].length+' chars · Enter to finish';return}
+ if(S.mode==='zen'){$('words').textContent=v;const c=document.createElement('b');c.className='car';$('words').appendChild(c);sc();$('live').textContent=[...v].length+' chars · Enter to finish';return}
  if(v.includes(' ')){const t=v.split(' ')[0];if(!t){$('inp').value='';return}commit(t);return}
  if(v.length>prev){tot++;if(!W[idx].startsWith(v))err++}
  prev=v.length;paint(idx,v);sc();nh(v);
@@ -146,7 +165,7 @@ $('inp').addEventListener('input',()=>{
 $('rs').onclick=setup;$('stage').onclick=()=>$('inp').focus();
 $('inp').onfocus=()=>{$('stage').classList.add('on');$('fo').hidden=true};$('inp').onblur=()=>{$('stage').classList.remove('on');if(!fin)$('fo').hidden=false};
 $('bp').onclick=()=>{S.punct=!S.punct;save();ui();setup()};$('bn').onclick=()=>{S.nums=!S.nums;save();ui();setup()};
-$('ca').onclick=()=>{S.custom=$('ct').value;save();setup()};$('ct').value=S.custom;
+$('ca').onclick=()=>{S[ck()]=$('ct').value;save();setup()};$('ct').value=S[ck()];$('khnote').hidden=en();
 $('kbt').onclick=()=>{showKb=!showKb;save();kbState();if(!showKb)hint(null);else nh($('inp').value)};
 /* Tab / Esc restart from the typing box; elsewhere Tab keeps moving focus so the menu stays reachable */
 FTR.listen(document,'keydown',e=>{
@@ -164,6 +183,8 @@ function applySite(){
  $('news').textContent=c.announcement||'';$('news').hidden=!c.announcement;
 }
 FTR.listen(window,'ft:site',()=>{applySite();if(!run)setup()});
-FTR.cleanup(()=>clearInterval(tm));
+FTR.listen(window,'resize',sc);
+FTR.cleanup(()=>{clearInterval(tm);cancelAnimationFrame(raf)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!run)sc(true)});
 applySite();
-buildKb();kbState();ui();setup();
+buildKb(S.lang);kbState();ui();setup();

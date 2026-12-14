@@ -28,7 +28,10 @@ const FTL=(()=>{
   for(const k of['modes','learn','ach'])if(o[k]&&typeof o[k]==='object')for(const i of Object.keys(o[k]).slice(0,80))p[k][i]=Math.max(0,num(o[k][i]));
   return p};
  /* two copies (this device, the account) become one: counters take the larger, achievements are the union */
- const merge=(a,b)=>{a=clean(a);b=clean(b);const p=empty();
+ const merge=(a,b)=>{a=clean(a);b=clean(b);
+  /* a reset stamps modes['rs.at']; the copy with the newer reset wins as a whole, so old data on another device cannot bring it back */
+  const ra=a.modes['rs.at']||0,rb=b.modes['rs.at']||0;if(ra!==rb)return ra>rb?a:b;
+  const p=empty();
   for(const k of['xp','tests','chars','sec','best','bestAcc','bestCon','flawless','bestStreak'])p[k]=Math.max(a[k],b[k]);
   const later=a.lastDay>b.lastDay||(a.lastDay===b.lastDay&&a.streak>=b.streak)?a:b;p.streak=later.streak;p.lastDay=later.lastDay;
   for(const k of['modes','learn'])for(const s of[a,b])for(const i in s[k])p[k][i]=Math.max(p[k][i]||0,s[k][i]);
@@ -41,15 +44,25 @@ const FTL=(()=>{
  const streakNow=p=>{if(!p.lastDay)return 0;const g=gap(p.lastDay,dayKey(Date.now()));return g<=1?p.streak:0};
 
  /* achievements. test(p,r,ctx): r is the result just finished, ctx {pb, con}. prog(p) gives [now, goal] for the bar. */
- const lv=p=>levelOf(p.xp),nModes=p=>Object.keys(p.modes).filter(k=>p.modes[k]>0).length,nLearn=p=>Object.keys(p.learn).length;
- const A=[];
- const add=(g,id,name,desc,icon,prog)=>A.push({g,id,name,desc,icon,prog});
+/* English stats live in the existing maps (the database rules only allow numbers there): modes['en:time'] = tests, modes['en.best'] = best WPM, learn['EN · home row'] = lesson done */
+const isEn=r=>/^(EN · |English$)/.test((r&&r.detail)||'');
+const sv=(p,l,k)=>l==='en'?(p.modes['en.'+k]||0):p[k];
+const nModes=(p,l)=>Object.keys(p.modes).filter(k=>p.modes[k]>0&&(l==='en'?k.startsWith('en:'):!/[:.]/.test(k))).length,nLearn=(p,l)=>Object.keys(p.learn).filter(k=>l==='en'?k.startsWith('EN · '):!k.startsWith('EN · ')).length;
+const lv=p=>levelOf(p.xp);
+const A=[];
+const add=(g,id,name,desc,icon,prog)=>A.push({g,id,name,desc,icon,prog});
+const LANGS=[['km','Khmer','',''],['en','English','en_',' (English)']];
+LANGS.forEach(([l,LN,pre,sfx])=>{const a2=(g,id,name,desc,icon,prog)=>add(g+' · '+LN,pre+id,name,desc+sfx,icon,prog);
  [[10,'First steps','person-running'],[20,'Warming up','gauge'],[30,'Finding rhythm','wind'],[40,'Quick fingers','gauge-high'],[60,'Speedster','rocket'],[80,'Lightning','meteor']]
-  .forEach(([w,n,i])=>add('Speed','wpm'+w,n,'Reach '+w+' WPM in one test.',i,p=>[p.best,w]));
- add('Accuracy','flawless','Flawless','Finish a test with 100% accuracy.','bullseye',p=>[p.flawless,1]);
- add('Accuracy','flawless10','Clean sheet','Finish 10 tests with 100% accuracy.','circle-check',p=>[p.flawless,10]);
- add('Accuracy','steady','Steady hands','Score 98% or more in a test of 30 seconds or longer.','shield-halved',p=>[p.bestAcc>=98?1:0,1]);
- add('Accuracy','metronome','Metronome','Reach 85% consistency in one test.','stopwatch',p=>[p.bestCon,85]);
+  .forEach(([w,n,i])=>a2('Speed','wpm'+w,n,'Reach '+w+' WPM in one test.',i,p=>[sv(p,l,'best'),w]));
+ a2('Accuracy','flawless','Flawless','Finish a test with 100% accuracy.','bullseye',p=>[sv(p,l,'flawless'),1]);
+ a2('Accuracy','flawless10','Clean sheet','Finish 10 tests with 100% accuracy.','circle-check',p=>[sv(p,l,'flawless'),10]);
+ a2('Accuracy','steady','Steady hands','Score 98% or more in a test of 30 seconds or longer.','shield-halved',p=>[sv(p,l,'bestAcc')>=98?1:0,1]);
+ a2('Accuracy','metronome','Metronome','Reach 85% consistency in one test.','stopwatch',p=>[sv(p,l,'bestCon'),85]);
+ a2('Explorer','modes','Explorer','Try all six modes.','compass',p=>[nModes(p,l),6]);
+ a2('Explorer','learn1','Student','Finish a Learn lesson.','graduation-cap',p=>[nLearn(p,l),1]);
+ a2('Explorer','learn5','Scholar','Finish 5 different Learn lessons.','book-open',p=>[nLearn(p,l),5]);
+});
  [[1,'First test'],[10,'Getting started'],[50,'Regular'],[100,'Dedicated'],[500,'Unstoppable']]
   .forEach(([n,t])=>add('Practice','tests'+n,t,'Finish '+n+(n===1?' test.':' tests.'),'list-check',p=>[p.tests,n]));
  [[1000,'Thousand keys'],[10000,'Ten thousand keys'],[100000,'Hundred thousand keys']]
@@ -58,22 +71,21 @@ const FTL=(()=>{
   .forEach(([s,t,i,d])=>add('Practice','sec'+s,t,'Spend '+d+' typing.',i,p=>[p.sec,s]));
  [[3,'Three in a row'],[7,'One week'],[30,'One month']]
   .forEach(([n,t])=>add('Streak','streak'+n,t,'Practise '+n+' days in a row.','fire-flame-curved',p=>[p.bestStreak,n]));
- add('Explorer','modes','Explorer','Try all six modes.','compass',p=>[nModes(p),6]);
- add('Explorer','learn1','Student','Finish a Learn lesson.','graduation-cap',p=>[nLearn(p),1]);
- add('Explorer','learn5','Scholar','Finish 5 different Learn lessons.','book-open',p=>[nLearn(p),5]);
  [[5,'Level 5'],[10,'Level 10'],[25,'Level 25'],[50,'Level 50'],[100,'Level 100']]
   .forEach(([n,t])=>add('Levels','lvl'+n,t,'Reach level '+n+'.',n>=50?'crown':n>=25?'gem':'star',p=>[lv(p),n]));
  A.forEach(a=>{a.done=p=>{const x=a.prog(p);return x[0]>=x[1]}});
- const GROUPS=['Speed','Accuracy','Practice','Streak','Explorer','Levels'];
+ const GROUPS=['Speed · Khmer','Accuracy · Khmer','Practice','Streak','Explorer · Khmer','Levels','Speed · English','Accuracy · English','Explorer · English'];
 
  /* score one finished result into p (a copy is returned) */
  function apply(src,r,ctx){
   const p=clean(src),before=levelOf(p.xp),out={xp:0,parts:[],ach:[],before,rankBefore:rankOf(before)};
   ctx=ctx||{};const zen=r.mode==='zen',chars=num(r.chars),acc=num(r.acc);
-  p.tests++;p.chars+=chars;p.sec+=num(r.sec);p.modes[r.mode]=(p.modes[r.mode]||0)+1;
-  if(!zen&&r.wpm>p.best)p.best=num(r.wpm);
-  if(!zen&&chars>=20){if(acc>p.bestAcc&&num(r.sec)>=30)p.bestAcc=acc;if(acc>=100)p.flawless++}
-  if(ctx.con>p.bestCon)p.bestCon=ctx.con;
+  p.tests++;p.chars+=chars;p.sec+=num(r.sec);
+  const en=isEn(r),mk=en?'en:'+r.mode:r.mode;p.modes[mk]=(p.modes[mk]||0)+1;
+  const get=k=>sv(p,en?'en':'km',k),set=(k,v)=>{if(en)p.modes['en.'+k]=v;else p[k]=v};
+  if(!zen&&r.wpm>get('best'))set('best',num(r.wpm));
+  if(!zen&&chars>=20){if(acc>get('bestAcc')&&num(r.sec)>=30)set('bestAcc',acc);if(acc>=100)set('flawless',get('flawless')+1)}
+  if(ctx.con>get('bestCon'))set('bestCon',ctx.con);
   if(r.mode==='learn'&&r.detail)p.learn[r.detail]=1;
   if(chars>=5){
    const base=Math.round(10+chars*.5);out.parts.push(['Typing',base]);
@@ -105,6 +117,15 @@ const FTL=(()=>{
  }
  const api={RANKS,ACH:A,GROUPS,MAXL,cost,total,levelOf,rankOf,info,streakNow,
   get state(){return prog||empty()},
+   /* reset parts of the progress: o = {xp, ach, streak}. Test history is not touched. */
+   reset(o){
+    const p=clean(prog||empty());o=o||{};
+    if(o.xp)p.xp=0;
+    if(o.ach){p.ach={};p.modes={};p.learn={};Object.assign(p,{tests:0,chars:0,sec:0,best:0,bestAcc:0,bestCon:0,flawless:0,bestStreak:p.streak})}
+    if(o.streak){p.streak=0;p.lastDay='';p.bestStreak=0}
+    p.modes['rs.at']=Date.now();
+    prog=p;keep();push();emit();return p;
+   },
   /* call BEFORE FT.addResult, so a first-time backfill does not count this result twice */
   record(r,ctx){
    const out=apply(prog||empty(),r,ctx);prog=out.p;keep();push();emit();return out;

@@ -55,6 +55,16 @@
 <section class="sg-panel" aria-labelledby="rk-h"><div class="sg-panel-head"><h2 id="rk-h">Ranks</h2></div><div class="sg-rows" id="rk-list"></div>
 <div class="sg-panel-body"><p class="sg-small">How XP works: each test gives XP for the characters you type. High accuracy adds a bonus and low accuracy takes some away. You also earn extra XP for a personal best, for your first test of the day and for a streak of days. Levels get a little harder each time.</p></div></section>
 </div>
+<section class="sg-panel" aria-labelledby="rs-h"><div class="sg-panel-head"><h2 id="rs-h">Reset progress</h2></div>
+<div class="sg-panel-body sg-stack">
+<p class="sg-small">Choose what to start again. Your test history on the Progress page is not deleted.</p>
+<div class="sg-rows">
+<div class="sg-row"><span class="t"><strong>Level and XP</strong><small class="sg-row-sub">Go back to level 1 with 0 XP.</small></span><label class="sg-switch"><input type="checkbox" id="rs-xp" aria-label="Reset level and XP"><i></i></label></div>
+<div class="sg-row"><span class="t"><strong>Achievements</strong><small class="sg-row-sub">Lock all achievements and clear their counters (tests, keys, time, best WPM, lessons). Level achievements unlock again if your level is high enough.</small></span><label class="sg-switch"><input type="checkbox" id="rs-ach" aria-label="Reset achievements"><i></i></label></div>
+<div class="sg-row"><span class="t"><strong>Day streak</strong><small class="sg-row-sub">Set the streak back to 0.</small></span><label class="sg-switch"><input type="checkbox" id="rs-streak" aria-label="Reset day streak"><i></i></label></div>
+</div>
+<div><button type="button" class="sg-btn danger" id="rs-go"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Reset selected</button></div>
+</div></section>
       </div>
     </main>
   </div>

@@ -132,3 +132,62 @@ body.typing .bars:hover,body.typing .meta:hover{opacity:1}
 .xpa{display:flex;gap:6px;flex-wrap:wrap}
 .lvl-chip{text-decoration:none;white-space:nowrap}
 .top-end{display:flex;align-items:center;gap:10px;margin-left:auto}
+
+/* ---------- One-line scrolling words (Monkeytype style) ---------- */
+#stage{height:var(--lh);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 80%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 80%,transparent 100%)}
+#words{white-space:pre;width:max-content;transition:none;will-change:transform}
+.wd{margin-right:.7em}
+
+/* ---------- Pro layout: centered, quiet, focus on the text ---------- */
+.type-page{max-width:1120px;margin-inline:auto;gap:clamp(22px,4vh,40px);padding-top:clamp(6px,2vh,20px)}
+
+/* one config bar: extras | modes | length (lessons wrap to a second row) */
+.bars{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}
+.bars .sg-chips{flex-wrap:wrap;gap:2px;padding:4px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm)}
+.bars .sg-chips[hidden]{display:none}
+.bars .sg-chip{min-height:34px;padding:0 12px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--muted);font-size:13.5px;font-weight:600}
+.bars .sg-chip:hover{color:var(--text);background:var(--surface-2)}
+.bars .sg-chip[aria-pressed="true"]{color:var(--accent-text);background:var(--accent-soft);box-shadow:none}
+#g3:has(> :nth-child(7)){flex-basis:100%;justify-content:center;background:none;border:0;box-shadow:none;padding:0}
+#g3:has(> :nth-child(7)) .sg-chip{border:1px solid var(--border);background:var(--surface)}
+#g3:has(> :nth-child(7)) .sg-chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-strong)}
+
+/* test area: no card, text is the hero */
+.stage-area{display:flex;flex-direction:column;gap:12px;padding:clamp(8px,3vh,28px) 0}
+.stage-area .meta{justify-content:center}
+.lang-tag{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.play{gap:18px}
+.livebar{min-height:56px;align-items:center}
+#live{font-size:44px;color:var(--accent-text)}
+.lstats b{font-size:26px}
+.prog{height:4px}
+#stage{--lh:4.2rem}
+#words{font-size:2.15rem}
+.restart{display:flex;justify-content:center;padding-top:6px}
+.restart .sg-icon-btn{width:48px;height:48px;color:var(--muted)}
+.restart .sg-icon-btn:hover{color:var(--accent-text)}
+
+/* keyboard sits quietly under the test */
+.kbc.sg-card,.kbc{background:none;border:0;box-shadow:none;padding:0;max-width:980px;margin-inline:auto;width:100%}
+
+/* shortcut hints */
+.hints{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:13px;padding-bottom:12px}
+.hints p{margin:0;text-align:center}
+
+/* focus mode: while the clock runs, fade menus so only the text stays */
+.sg-side,.sg-top{transition:opacity .3s}
+body.typing .sg-app .sg-side,body.typing .sg-app .sg-top{opacity:.12}
+body.typing .sg-app .sg-side:hover,body.typing .sg-app .sg-top:hover{opacity:1}
+body.typing .hints{opacity:.18}
+
+@media (max-width:820px){
+  #stage{--lh:3.2rem}#words{font-size:1.6rem}
+  #live{font-size:34px}
+  .hints .sg-small{display:none}
+}
+#gk .sg-chip{width:38px;padding:0;justify-content:center}
+#g3:has(> :nth-child(7)){order:9}
+
+/* English text: monospace like a classic typing test */
+#words[lang="en"]{font-family:var(--mono);font-size:2rem;letter-spacing:.01em}
+@media (max-width:820px){#words[lang="en"]{font-size:1.5rem}}

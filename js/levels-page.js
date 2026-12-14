@@ -40,3 +40,11 @@ $('ach-filter').addEventListener('click',e=>{
  $('ach-filter').querySelectorAll('.sg-chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render()});
 render();
 FTR.listen(window,'ft:level',render);
+/* reset progress */
+$('rs-go').addEventListener('click',()=>{
+ const o={xp:$('rs-xp').checked,ach:$('rs-ach').checked,streak:$('rs-streak').checked},names=[];
+ if(o.xp)names.push('Level and XP');if(o.ach)names.push('Achievements and their counters');if(o.streak)names.push('Day streak');
+ if(!names.length){SGS.toast({type:'warn',icon:'circle-info',title:'Nothing selected',message:'Turn on at least one option to reset.'});return}
+ SGS.confirm({title:'Reset progress?',message:'This cannot be undone. It will reset:',details:names,confirmText:'Reset',tone:'danger',icon:'rotate-left',typeToConfirm:'RESET'}).then(ok=>{
+  if(!ok)return;FTL.reset(o);['rs-xp','rs-ach','rs-streak'].forEach(id=>{$(id).checked=false});
+  SGS.toast({type:'ok',icon:'rotate-left',title:'Progress reset',message:names.join(', ')+'.'})})});

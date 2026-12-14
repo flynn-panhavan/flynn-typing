@@ -24,3 +24,17 @@ const CATS=[
  {id:'months',l:'months',g:()=>fill(sp('មករា មីនា មេសា ឧសភា មិថុនា កក្កដា សីហា កញ្ញា តុលា វិច្ឆិកា ធ្នូ'))},
  {id:'prov',l:'provinces',g:()=>fill(sp('ភ្នំពេញ សៀមរាប បាត់ដំបង កំពង់ចាម កំពត កែប កោះកុង ព្រះសីហនុ ក្រចេះ ស្ទឹងត្រែង រតនគិរី មណ្ឌលគិរី ពោធិ៍សាត់ បន្ទាយមានជ័យ ឧត្តរមានជ័យ ព្រះវិហារ កំពង់ធំ កំពង់ស្ពឺ កណ្ដាល ស្វាយរៀង ព្រៃវែង តាកែវ ត្បូងឃ្មុំ'))}
 ];
+
+/* English */
+const WORDS_EN='the be to of and a in that have it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us small large water light house school friend family morning evening happy quick simple learn study write read type fast keep long great world little right still every found should never always place again point where help line turn move live thing night start city story under answer large each different program computer network security password system data'.split(' ');
+const QUOTES_EN=['Practice makes progress, so keep typing every day.', 'The quick brown fox jumps over the lazy dog.', 'Typing fast is useful, but typing accurately is better.', 'Small steps every day lead to big results.', 'Learn the basics well and the rest becomes easier.'];
+const CATS_EN=[
+ {id:'letters',l:'letters',g:()=>fill('abcdefghijklmnopqrstuvwxyz'.split(''))},
+ {id:'home',l:'home row',g:()=>mix('asdfghjkl'.split(''))},
+ {id:'top',l:'top row',g:()=>mix('qwertyuiop'.split(''))},
+ {id:'bottom',l:'bottom row',g:()=>mix('zxcvbnm'.split(''))},
+ {id:'words',l:'common words',g:()=>fill(WORDS_EN)},
+ {id:'nums',l:'numbers',g:()=>Array.from({length:25},()=>String(Math.random()*Math.pow(10,1+(Math.random()*4|0))|0))},
+ {id:'days',l:'days',g:()=>fill(sp('monday tuesday wednesday thursday friday saturday sunday'))},
+ {id:'months',l:'months',g:()=>fill(sp('january february march april may june july august september october november december'))}
+];
