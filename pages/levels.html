@@ -49,6 +49,7 @@
 <div class="sg-stat"><span class="sg-icon-chip"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i></span><div class="sg-stat-body"><span class="sg-stat-label">Day streak</span><span class="sg-stat-value" id="st-streak">0</span></div></div>
 <div class="sg-stat"><span class="sg-icon-chip"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span><div class="sg-stat-body"><span class="sg-stat-label">Tests</span><span class="sg-stat-value" id="st-tests">0</span></div></div>
 </div>
+<p class="sg-small fz-note" id="fz-note"><i class="fa-solid fa-snowflake" aria-hidden="true"></i> <span id="fz-text"></span></p>
 <div class="sg-grid main-side">
 <section class="sg-panel" aria-labelledby="ach-h"><div class="sg-panel-head"><h2 id="ach-h">Achievements</h2><span class="sg-badge plain" id="ach-count"></span></div>
 <div class="sg-panel-body sg-stack"><div class="sg-chips" id="ach-filter" role="group" aria-label="Filter achievements"><button type="button" class="sg-chip" data-f="all" aria-pressed="true">All</button><button type="button" class="sg-chip" data-f="done" aria-pressed="false">Unlocked</button><button type="button" class="sg-chip" data-f="todo" aria-pressed="false">Locked</button></div><div class="sg-stack" id="ach-list"></div></div></section>
@@ -60,8 +61,8 @@
 <p class="sg-small">Choose what to start again. Your test history on the Progress page is not deleted.</p>
 <div class="sg-rows">
 <div class="sg-row"><span class="t"><strong>Level and XP</strong><small class="sg-row-sub">Go back to level 1 with 0 XP.</small></span><label class="sg-switch"><input type="checkbox" id="rs-xp" aria-label="Reset level and XP"><i></i></label></div>
-<div class="sg-row"><span class="t"><strong>Achievements</strong><small class="sg-row-sub">Lock all achievements and clear their counters (tests, keys, time, best WPM, lessons). Level achievements unlock again if your level is high enough.</small></span><label class="sg-switch"><input type="checkbox" id="rs-ach" aria-label="Reset achievements"><i></i></label></div>
-<div class="sg-row"><span class="t"><strong>Day streak</strong><small class="sg-row-sub">Set the streak back to 0.</small></span><label class="sg-switch"><input type="checkbox" id="rs-streak" aria-label="Reset day streak"><i></i></label></div>
+<div class="sg-row"><span class="t"><strong>Achievements</strong><small class="sg-row-sub">Lock all achievements and clear their counters (tests, keys, time, best WPM, lessons). The lesson path starts again too. Level achievements unlock again if your level is high enough.</small></span><label class="sg-switch"><input type="checkbox" id="rs-ach" aria-label="Reset achievements"><i></i></label></div>
+<div class="sg-row"><span class="t"><strong>Day streak</strong><small class="sg-row-sub">Set the streak back to 0 and recharge the streak freeze.</small></span><label class="sg-switch"><input type="checkbox" id="rs-streak" aria-label="Reset day streak"><i></i></label></div>
 </div>
 <div><button type="button" class="sg-btn danger" id="rs-go"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Reset selected</button></div>
 </div></section>

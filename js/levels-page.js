@@ -12,6 +12,8 @@ function render(){
  $('lv-xp').textContent=i.max?'You reached the top.':n(i.into)+' / '+n(i.need)+' XP'+(i.next?' · '+i.next.name+' at level '+i.next.min:'');
  $('st-xp').textContent=n(s.xp);$('st-ach').textContent=done+' / '+FTL.ACH.length;$('st-streak').textContent=FTL.streakNow(s);$('st-tests').textContent=n(s.tests);
  $('ach-count').textContent=done+' of '+FTL.ACH.length;
+ const fz=FTL.freeze();$('fz-note').classList.toggle('used',!fz.ready);
+ $('fz-text').textContent=fz.ready?'Streak freeze ready. If you miss one day, your streak stays alive.':'Streak freeze used. It is ready again in '+fz.left+(fz.left===1?' day.':' days.');
  /* ranks */
  const rk=$('rk-list');rk.textContent='';
  FTL.RANKS.forEach((r,k)=>{

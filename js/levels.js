@@ -25,12 +25,12 @@ const FTL=(()=>{
  const clean=o=>{const p=empty();if(!o||typeof o!=='object')return p;
   for(const k of['xp','tests','chars','sec','best','bestAcc','bestCon','flawless','streak','bestStreak'])p[k]=Math.max(0,num(o[k]));
   p.lastDay=typeof o.lastDay==='string'?o.lastDay.slice(0,10):'';
-  for(const k of['modes','learn','ach'])if(o[k]&&typeof o[k]==='object')for(const i of Object.keys(o[k]).slice(0,80))p[k][i]=Math.max(0,num(o[k][i]));
+  for(const k of['modes','learn','ach'])if(o[k]&&typeof o[k]==='object')for(const i of Object.keys(o[k]).slice(0,80)){const j=i.replace(/[.#$\[\]\/]/g,'~');p[k][j]=Math.max(p[k][j]||0,num(o[k][i]))}
   return p};
  /* two copies (this device, the account) become one: counters take the larger, achievements are the union */
  const merge=(a,b)=>{a=clean(a);b=clean(b);
-  /* a reset stamps modes['rs.at']; the copy with the newer reset wins as a whole, so old data on another device cannot bring it back */
-  const ra=a.modes['rs.at']||0,rb=b.modes['rs.at']||0;if(ra!==rb)return ra>rb?a:b;
+  /* a reset stamps modes['rs~at']; the copy with the newer reset wins as a whole, so old data on another device cannot bring it back */
+  const ra=a.modes['rs~at']||0,rb=b.modes['rs~at']||0;if(ra!==rb)return ra>rb?a:b;
   const p=empty();
   for(const k of['xp','tests','chars','sec','best','bestAcc','bestCon','flawless','bestStreak'])p[k]=Math.max(a[k],b[k]);
   const later=a.lastDay>b.lastDay||(a.lastDay===b.lastDay&&a.streak>=b.streak)?a:b;p.streak=later.streak;p.lastDay=later.lastDay;
@@ -38,16 +38,25 @@ const FTL=(()=>{
   for(const s of[a,b])for(const i in s.ach)p.ach[i]=p.ach[i]?Math.min(p.ach[i],s.ach[i]):s.ach[i];
   return p};
 
+ /* lesson path: the order of the Learn lessons, and the accuracy that unlocks the next one */
+ const PASS=90;
+ const PATH={km:['home','top','bottom','shift','consonants','vowels','signs','subs','indep','nums','words','days','months','prov'],en:['home','top','bottom','letters','words','nums','days','months']};
+ const lessonKey=(lang,c)=>(lang==='en'?'EN · ':'')+c.l;
+ const passedV=v=>v===1||v>=PASS;
  const pad=n=>String(n).padStart(2,'0');
  const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
  const gap=(a,b)=>Math.round((Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10))-Date.UTC(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)))/864e5);
- const streakNow=p=>{if(!p.lastDay)return 0;const g=gap(p.lastDay,dayKey(Date.now()));return g<=1?p.streak:0};
+ /* streak freeze: one missed day is forgiven, then the freeze recharges for 7 days. The day it was used is kept in modes['fz~day'] (days since 1970). */
+ const FZ='fz~day',FZ_DAYS=7;
+ const dnum=d=>Math.round(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5);
+ const freezeInfo=(p,day)=>{day=day||dayKey(Date.now());const f=p.modes[FZ]||0,left=f?Math.max(0,FZ_DAYS-(dnum(day)-f)):0;return{ready:left===0,left}};
+ const streakNow=p=>{if(!p.lastDay)return 0;const day=dayKey(Date.now()),g=gap(p.lastDay,day);return g<=1||(g===2&&p.streak>0&&freezeInfo(p,day).ready)?p.streak:0};
 
  /* achievements. test(p,r,ctx): r is the result just finished, ctx {pb, con}. prog(p) gives [now, goal] for the bar. */
-/* English stats live in the existing maps (the database rules only allow numbers there): modes['en:time'] = tests, modes['en.best'] = best WPM, learn['EN · home row'] = lesson done */
+/* English stats live in the existing maps (the database rules only allow numbers there): modes['en:time'] = tests, modes['en~best'] = best WPM (Firebase keys cannot contain a dot), learn['EN · home row'] = lesson done */
 const isEn=r=>/^(EN · |English$)/.test((r&&r.detail)||'');
-const sv=(p,l,k)=>l==='en'?(p.modes['en.'+k]||0):p[k];
-const nModes=(p,l)=>Object.keys(p.modes).filter(k=>p.modes[k]>0&&(l==='en'?k.startsWith('en:'):!/[:.]/.test(k))).length,nLearn=(p,l)=>Object.keys(p.learn).filter(k=>l==='en'?k.startsWith('EN · '):!k.startsWith('EN · ')).length;
+const sv=(p,l,k)=>l==='en'?(p.modes['en~'+k]||0):p[k];
+const nModes=(p,l)=>Object.keys(p.modes).filter(k=>p.modes[k]>0&&(l==='en'?k.startsWith('en:'):!/[:~]/.test(k))).length,nLearn=(p,l)=>Object.keys(p.learn).filter(k=>l==='en'?k.startsWith('EN · '):!k.startsWith('EN · ')).length;
 const lv=p=>levelOf(p.xp);
 const A=[];
 const add=(g,id,name,desc,icon,prog)=>A.push({g,id,name,desc,icon,prog});
@@ -82,17 +91,21 @@ LANGS.forEach(([l,LN,pre,sfx])=>{const a2=(g,id,name,desc,icon,prog)=>add(g+' ·
   ctx=ctx||{};const zen=r.mode==='zen',chars=num(r.chars),acc=num(r.acc);
   p.tests++;p.chars+=chars;p.sec+=num(r.sec);
   const en=isEn(r),mk=en?'en:'+r.mode:r.mode;p.modes[mk]=(p.modes[mk]||0)+1;
-  const get=k=>sv(p,en?'en':'km',k),set=(k,v)=>{if(en)p.modes['en.'+k]=v;else p[k]=v};
+  const get=k=>sv(p,en?'en':'km',k),set=(k,v)=>{if(en)p.modes['en~'+k]=v;else p[k]=v};
   if(!zen&&r.wpm>get('best'))set('best',num(r.wpm));
   if(!zen&&chars>=20){if(acc>get('bestAcc')&&num(r.sec)>=30)set('bestAcc',acc);if(acc>=100)set('flawless',get('flawless')+1)}
   if(ctx.con>get('bestCon'))set('bestCon',ctx.con);
-  if(r.mode==='learn'&&r.detail)p.learn[r.detail]=1;
+  if(r.mode==='learn'&&r.detail)p.learn[r.detail]=Math.max(p.learn[r.detail]||0,chars>=20?Math.max(2,Math.round(acc)):2);
   if(chars>=5){
    const base=Math.round(10+chars*.5);out.parts.push(['Typing',base]);
    if(!zen){const m=acc>=98?1.5:acc>=95?1.25:acc>=90?1:acc>=80?.75:.5,d=Math.round(base*(m-1));if(d)out.parts.push([d>0?'Accuracy bonus':'Accuracy penalty',d])}
    if(ctx.pb)out.parts.push(['Personal best',25]);
    const day=dayKey(r.t);
-   if(p.lastDay!==day){p.streak=p.lastDay&&gap(p.lastDay,day)===1?p.streak+1:1;p.lastDay=day;p.bestStreak=Math.max(p.bestStreak,p.streak);
+   if(p.lastDay!==day){const g=p.lastDay?gap(p.lastDay,day):0;
+    if(g===1)p.streak++;
+    else if(g===2&&p.streak>0&&freezeInfo(p,day).ready){p.streak++;p.modes[FZ]=dnum(day);out.freeze=p.streak}   /* one missed day forgiven */
+    else p.streak=1;
+    p.lastDay=day;p.bestStreak=Math.max(p.bestStreak,p.streak);
     out.parts.push(['First test of the day',30]);if(p.streak>1)out.parts.push(['Streak · '+p.streak+' days',Math.min(p.streak,10)*5])}
    out.xp=out.parts.reduce((s,x)=>s+x[1],0);p.xp+=out.xp;
   }
@@ -106,7 +119,7 @@ LANGS.forEach(([l,LN,pre,sfx])=>{const a2=(g,id,name,desc,icon,prog)=>add(g+' ·
  const keep=()=>{try{localStorage.setItem(K+(uid||'guest'),JSON.stringify(prog))}catch(e){}};
  const emit=()=>window.dispatchEvent(new Event('ft:level'));
  const same=(a,b)=>JSON.stringify(clean(a))===JSON.stringify(clean(b));
- const push=()=>{if(typeof FTC!=='undefined'&&FTC.db&&FTC.user&&FTC.user.uid===uid)FTC.db.ref('progress/'+uid).set(prog).catch(()=>{})};
+ const push=()=>{if(typeof FTC!=='undefined'&&FTC.db&&FTC.user&&FTC.user.uid===uid){try{FTC.db.ref('progress/'+uid).set(prog).catch(()=>{})}catch(e){}}};
  function backfill(){
   let p=empty();const best={};
   FT.list(uid).slice().sort((a,b)=>a.t-b.t).forEach(r=>{
@@ -115,15 +128,25 @@ LANGS.forEach(([l,LN,pre,sfx])=>{const a2=(g,id,name,desc,icon,prog)=>add(g+' ·
    p=apply(p,r,{pb}).p});
   return p;
  }
- const api={RANKS,ACH:A,GROUPS,MAXL,cost,total,levelOf,rankOf,info,streakNow,
+ const api={RANKS,ACH:A,GROUPS,MAXL,cost,total,levelOf,rankOf,info,streakNow,PASS,FZ_DAYS,
+  freeze:()=>freezeInfo(prog||empty()),
+  /* the lessons of one language in path order. cats = [{id,l}], lock = whether a lesson needs the one before it to be passed. */
+  path(lang,cats,lock){
+   const p=prog||empty(),ids=PATH[lang]||[],ordered=ids.map(id=>cats.find(c=>c.id===id)).filter(Boolean).concat(cats.filter(c=>!ids.includes(c.id)));
+   let next=-1;
+   const list=ordered.map((c,i)=>{const best=p.learn[lessonKey(lang,c)]||0;return{c,i,best,passed:passedV(best),open:true,next:false}});
+   list.forEach((x,i)=>{x.open=lock===false||i===0||x.passed||list[i-1].passed;if(next<0&&!x.passed)next=i});
+   if(next>=0)list[next].next=true;
+   return list;
+  },
   get state(){return prog||empty()},
    /* reset parts of the progress: o = {xp, ach, streak}. Test history is not touched. */
    reset(o){
-    const p=clean(prog||empty());o=o||{};
+    const p=clean(prog||empty()),fz=p.modes[FZ];o=o||{};
     if(o.xp)p.xp=0;
-    if(o.ach){p.ach={};p.modes={};p.learn={};Object.assign(p,{tests:0,chars:0,sec:0,best:0,bestAcc:0,bestCon:0,flawless:0,bestStreak:p.streak})}
-    if(o.streak){p.streak=0;p.lastDay='';p.bestStreak=0}
-    p.modes['rs.at']=Date.now();
+    if(o.ach){p.ach={};p.modes={};p.learn={};Object.assign(p,{tests:0,chars:0,sec:0,best:0,bestAcc:0,bestCon:0,flawless:0,bestStreak:p.streak});if(fz)p.modes[FZ]=fz}
+    if(o.streak){p.streak=0;p.lastDay='';p.bestStreak=0;delete p.modes[FZ]}
+    p.modes['rs~at']=Date.now();
     prog=p;keep();push();emit();return p;
    },
   /* call BEFORE FT.addResult, so a first-time backfill does not count this result twice */
@@ -135,6 +158,7 @@ LANGS.forEach(([l,LN,pre,sfx])=>{const a2=(g,id,name,desc,icon,prog)=>add(g+' ·
    const i=info(o.p.xp),rk=i.rank,up=o.after>o.before;
    let h='<div class="xpb"><div class="xph"><span class="xpt"><i class="fa-solid fa-star" aria-hidden="true"></i> +'+o.xp+' XP</span><span class="sg-badge '+rk.tone+'"><i class="fa-solid fa-'+rk.icon+'" aria-hidden="true"></i> '+rk.name+' · Level '+i.level+'</span></div>';
    if(up)h+='<div class="xpup"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Level up! You reached level '+o.after+(o.rankAfter.id!==o.rankBefore.id?' and the rank '+o.rankAfter.name:'')+'.</div>';
+   if(o.freeze)h+='<div class="xpup"><i class="fa-solid fa-snowflake" aria-hidden="true"></i> Streak freeze used: you missed a day and your '+o.freeze+'-day streak is safe. It is ready again in '+FZ_DAYS+' days.</div>';
    h+='<div class="sg-meter" style="--value:'+i.pct+'%"><span></span></div><div class="sg-small">'+(i.max?'Maximum level':i.into.toLocaleString('en-US')+' / '+i.need.toLocaleString('en-US')+' XP to level '+(i.level+1))+'</div>';
    if(o.parts.length)h+='<ul class="xpl">'+o.parts.map(x=>'<li><span>'+x[0]+'</span><b class="sg-mono">'+(x[1]>0?'+':'')+x[1]+'</b></li>').join('')+'</ul>';
    else h+='<div class="sg-small">Type a little more to earn XP (at least 5 correct characters).</div>';
@@ -144,6 +168,7 @@ LANGS.forEach(([l,LN,pre,sfx])=>{const a2=(g,id,name,desc,icon,prog)=>add(g+' ·
   announce(o){
    if(!o||typeof SGS==='undefined')return;
    if(o.after>o.before)SGS.toast({type:'ok',icon:'arrow-up',title:'Level up!',message:'You are now level '+o.after+(o.rankAfter.id!==o.rankBefore.id?' · '+o.rankAfter.name:'')+'.'});
+   if(o.freeze)SGS.toast({type:'ok',icon:'snowflake',title:'Streak freeze used',message:'Your '+o.freeze+'-day streak is safe. The freeze recharges in '+FZ_DAYS+' days.'});
    o.ach.slice(0,3).forEach(a=>SGS.toast({type:'ok',icon:a.icon,title:'Achievement unlocked',message:a.name+' · '+a.desc}));
    if(o.ach.length>3)SGS.toast({type:'ok',icon:'trophy',title:(o.ach.length-3)+' more achievements unlocked'});
   }

@@ -24,7 +24,8 @@ The admin is panha.flynnman@gmail.com, with a verified email. To change it, edit
     js/firebase-config.js    your Firebase web config
     js/router.js             smooth page changes (swaps the page in place, no reload)
     icons/, favicon.ico      app icon (tab, bookmarks, phone home screen)
-    js/levels.js             XP, levels, ranks and achievements (kept per account)
+    js/levels.js             XP, levels, ranks, achievements, streak freeze and lesson path (kept per account)
+    js/share.js              the share card picture (canvas, made in the browser)
     js/cloud.js              sign-in state, live result sync, live site settings
     js/auth|verify|account|admin.js sign in, check-your-email, profile and admin pages
     js/test|data|keyboard.js the typing test
@@ -42,8 +43,17 @@ The admin is panha.flynnman@gmail.com, with a verified email. To change it, edit
 - Page changes are smooth: `js/router.js` swaps the page body in place and keeps the sidebar and Firebase connection alive. A page script that adds a `window`/`document` listener or a timer should register it with `FTR.listen(...)` / `FTR.cleanup(...)` so it is removed when you leave the page. If anything fails, it falls back to a normal page load (and always does when opened as a plain file).
 
 ## Levels
-The Levels page has a **Reset progress** panel: reset Level and XP, Achievements (with their counters) and/or Day streak. Test history is not deleted. A reset stamps `modes['rs.at']`, and the copy with the newer reset wins when devices sync, so old data cannot bring it back.
+The Levels page has a **Reset progress** panel: reset Level and XP, Achievements (with their counters) and/or Day streak. Test history is not deleted. A reset stamps `modes['rs~at']`, and the copy with the newer reset wins when devices sync, so old data cannot bring it back.
 
-Speed, accuracy and explorer achievements are counted per language (Khmer and English each have their own). Level, XP, tests, characters, time and streak are shared. English numbers are stored in the existing `modes` and `learn` maps (`en:time`, `en.best`, `EN · home row`), so the database rules did not change.
+Speed, accuracy and explorer achievements are counted per language (Khmer and English each have their own). Level, XP, tests, characters, time and streak are shared. English numbers are stored in the existing `modes` and `learn` maps (`en:time`, `en~best`, `EN · home row`), so the database rules did not change.
 
 Each finished test earns XP (characters typed, an accuracy bonus or penalty, personal best, first test of the day, day streak). Level L costs 100 + 40 x (L-1) XP; ranks change at levels 5, 10, 20, 30, 45, 65 and 90. Progress lives in one small record per account (`progress/{uid}`), so it keeps growing after old results roll out of the 200-result history. The first time an account opens the app its saved history is credited. XP is calculated in the browser, so it is a motivator, not a competition-grade score.
+
+## Streak freeze
+One missed day is forgiven: if you skip exactly one day, your next test keeps the streak going and uses the freeze. It recharges 7 days later. The day it was used is stored in `modes['fz~day']` (days since 1970). The Levels page shows whether it is ready. Resetting the day streak also recharges the freeze.
+
+## Share card
+After a test, **Share card** draws a 1080 x 1350 picture (WPM or characters, accuracy, consistency, time, level and rank, Khmer line) in your accent colour. On phones it opens the share sheet with the image (Facebook, Telegram and so on); on a computer use **Save image**. Nothing is uploaded.
+
+## Lesson path
+Learn lessons follow an order (home row, top row, bottom row, ... for Khmer; see `PATH` in `js/levels.js`). A lesson opens when the one before it is passed: 90% accuracy with at least 20 correct characters. The best accuracy per lesson is kept in `learn` (the value 1 means "finished before accuracy was tracked" and counts as passed). Settings > Practice > Lesson path turns the lock off. Resetting Achievements also restarts the path.
