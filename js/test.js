@@ -24,35 +24,14 @@ function chip(p,t,on,f,icon){
  const b=document.createElement('button');b.type='button';b.className='sg-chip';b.setAttribute('aria-pressed',on);
  if(icon){const i=document.createElement('i');i.className='fa-solid fa-'+icon;i.setAttribute('aria-hidden','true');b.appendChild(i)}
  b.appendChild(document.createTextNode(t));b.onclick=f;p.appendChild(b);return b}
-/* lesson path: Learn lessons come in order, and a lesson opens when the one before it is passed (90% accuracy). Turn it off in Settings. */
-const lockOn=()=>FT.prefs().pathLock!==false;
-const lessons=()=>FTL.path(S.lang,cats(),lockOn());
-function curCat(){
- if(S.mode!=='learn')return S.cat;
- const L=lessons(),x=L.find(l=>l.c.id===S.cat);
- return x&&x.open?S.cat:(L.find(l=>l.next)||L[0]).c.id;
-}
-const playing=()=>(run||fin)&&shown?shown:curCat();   /* the lesson on screen stays the same while a test runs, even when finishing it opens others */
-const catLabel=()=>cats().find(c=>c.id===(S.mode==='learn'&&shown?shown:curCat())).l;
-function pathNote(){
- const e=$('pn');if(!e)return;
- if(S.mode!=='learn'){e.hidden=true;return}
- const L=lessons(),k=L.findIndex(l=>l.c.id===playing()),done=L.filter(l=>l.passed).length;
- e.textContent='Lesson '+(k+1)+' of '+L.length+' · '+done+' passed'+(lockOn()?' · '+FTL.PASS+'% accuracy opens the next':'');e.hidden=false;
-}
-let shown='';
-function ui(keep){
+const catLabel=()=>cats().find(c=>c.id===S.cat).l;
+function ui(){
  const g2=$('g2'),g3=$('g3'),gl=$('gl');g2.innerHTML='';g3.innerHTML='';gl.innerHTML='';
  [['km','ខ្មែរ'],['en','English']].forEach(([l,t])=>chip(gl,t,S.lang===l,()=>{if(S.lang!==l)setLang(l)},'globe'));
  MODES.forEach(([m,i,l])=>chip(g2,l,S.mode===m,()=>{S.mode=m;save();ui();setup()},i));
- const o=S.mode==='time'?[[15,30,60,120],'time']:S.mode==='words'?[[10,25,50,100],'count']:null;
- g3.hidden=!o&&S.mode!=='learn';
- if(o)o[0].forEach(v=>chip(g3,o[1]==='time'?v+' s':v+' words',S[o[1]]===v,()=>{S[o[1]]=v;save();ui();setup()}));
- if(S.mode==='learn'){const L=lessons(),cur=keep?playing():curCat();L.forEach((x,k)=>{
-  const b=chip(g3,x.c.l,cur===x.c.id,()=>{
-   if(!x.open){SGS.toast({type:'warn',icon:'lock',title:'Lesson locked',message:'Reach '+FTL.PASS+'% accuracy in “'+L[k-1].c.l+'” to open this one.',key:'lock'});return}
-   S.cat=x.c.id;save();ui();setup()},x.passed?'circle-check':!x.open?'lock':x.next?'play':null);
-  if(!x.open){b.classList.add('locked');b.setAttribute('aria-disabled','true')}if(x.passed)b.classList.add('done')})}
+ const o=S.mode==='time'?[[15,30,60,120],'time']:S.mode==='words'?[[10,25,50,100],'count']:S.mode==='learn'?[cats().map(c=>c.id),'cat']:null;
+ g3.hidden=!o;
+ if(o)o[0].forEach(v=>chip(g3,o[1]==='cat'?cats().find(c=>c.id===v).l:o[1]==='time'?v+' s':v+' words',S[o[1]]===v,()=>{S[o[1]]=v;save();ui();setup()}));
  $('g1').hidden=!(S.mode==='time'||S.mode==='words');
  $('bp').setAttribute('aria-pressed',S.punct);$('bn').setAttribute('aria-pressed',S.nums);
  $('cu').hidden=S.mode!=='custom';
@@ -87,9 +66,9 @@ function setup(){
  $('res').hidden=true;$('play').hidden=false;$('inp').value='';$('words').innerHTML='';tx=tgt=0;$('words').style.transform='none';
  if(S.mode==='time')W=gen(120);else if(S.mode==='words')W=gen(S.count);
  else if(S.mode==='quote'){const Q=en()?QUOTES_EN:QUOTES;W=Q[Math.random()*Q.length|0].split(/\s+/)}
- else if(S.mode==='learn'){shown=curCat();W=cats().find(c=>c.id===shown).g()}
+ else if(S.mode==='learn')W=cats().find(c=>c.id===S.cat).g();
  else if(S.mode==='custom')W=(S[ck()].trim()||(en()?'a':'ក')).split(/\s+/);else W=[];
- pathNote();$('words').lang=S.lang==='en'?'en':'km';$('lt').textContent=(en()?'English':'Khmer')+(S.mode==='learn'?' · '+catLabel():'');
+ $('words').lang=S.lang==='en'?'en':'km';$('lt').textContent=(en()?'English':'Khmer')+(S.mode==='learn'?' · '+catLabel():'');
  $('live').textContent=S.mode==='time'?S.time:S.mode==='words'?'0/'+W.length:S.mode==='zen'?'Zen · press Enter to finish':'';
  if(S.mode==='zen'){$('words').innerHTML='<b class="car"></b>';hint(null)}else{build(0);paint(0,'');nh('')}
  sc(true);
@@ -165,18 +144,11 @@ function finish(){
  else h+='<div class="rh"><div class="hero"><span class="rl">wpm</span><span class="big sg-mono">'+wpm+'</span>'+(pb?'<span class="pb"><i class="fa-solid fa-trophy" aria-hidden="true"></i> New personal best</span>':(best?'<span class="rs">Best '+best+'</span>':''))+'</div><div class="hero"><span class="rl">accuracy</span><span class="big sg-mono">'+acc+'<small>%</small></span></div></div>';
  h+=chart();
  h+='<div class="rg">'+(S.mode==='zen'?'':item('Raw',raw,'all keystrokes')+item('Consistency',con==null?'–':con+'%','steadiness'))+item('Characters',okc+'<span class="sl">/</span>'+err,'correct / mistakes')+item('Time',Math.round(sec)+'s')+item('Test','<span class="tx">'+esc(label)+'</span>')+'</div>';
- let nextLesson='';
- if(S.mode==='learn'){
-  const L=lessons(),k=L.findIndex(x=>x.c.id===shown),nx=L[k+1];
-  if(acc>=FTL.PASS&&okc>=20){nextLesson=nx?nx.c.id:'';
-   h+='<div class="lsn ok"><span><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Lesson passed with '+acc+'% accuracy.'+(nx?' Next: <b>'+esc(nx.c.l)+'</b>.':' You finished the whole lesson path!')+'</span>'+(nx?'<button type="button" class="sg-btn sm primary" id="nl"><i class="fa-solid fa-forward-step" aria-hidden="true"></i>Next lesson</button>':'')+'</div>'}
-  else h+='<div class="lsn"><span><i class="fa-solid fa-circle-info" aria-hidden="true"></i> '+(acc>=FTL.PASS?'Type at least 20 correct characters for a lesson to count.':'You got '+acc+'%. Reach '+FTL.PASS+'% accuracy to pass this lesson'+(nx&&lockOn()?' and open “'+esc(nx.c.l)+'”':'')+'.')+'</span></div>'}
  h+=FTL.resultHtml(lvl);
  h+='<div class="actions"><button type="button" class="sg-btn primary" id="nx"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>Next test <kbd>Tab</kbd></button><button type="button" class="sg-btn" id="shb"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i>Share card</button><a class="sg-btn" href="pages/progress.html">See progress</a></div><div class="shp" id="shp" hidden></div>';
  $('res').innerHTML=h;
  FTL.announce(lvl);
  $('nx').onclick=setup;hint(null);
- if($('nl')){const id=nextLesson;$('nl').onclick=()=>{S.cat=id;save();ui();setup()}}
  FTS.wire($('shb'),$('shp'),()=>{const i=FTL.info(lvl.p.xp),d2=detail.replace(/^EN · /,'').replace(/^English$/,'');return{mode:S.mode,label:(MODES.find(x=>x[0]===S.mode)||[])[2]+(d2?' · '+d2:''),lang:S.lang,wpm,acc,con,chars:okc,sec:Math.round(sec),level:i.level,rank:i.rank.name,rankKm:i.rank.km,pb}});
 $('nx').focus({preventScroll:true});
 }
@@ -213,7 +185,6 @@ function applySite(){
  $('news').textContent=c.announcement||'';$('news').hidden=!c.announcement;
 }
 FTR.listen(window,'ft:site',()=>{applySite();if(!run)setup()});
-FTR.listen(window,'ft:level',()=>{if(S.mode!=='learn')return;ui(true);pathNote();if(!run&&!fin&&curCat()!==shown)setup()});
 FTR.listen(window,'resize',sc);
 FTR.cleanup(()=>{clearInterval(tm);cancelAnimationFrame(raf)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!run)sc(true)});

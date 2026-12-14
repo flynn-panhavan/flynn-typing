@@ -196,13 +196,7 @@ body.typing .hints{opacity:.18}
 .fz-note{display:flex;align-items:center;gap:8px;margin:0;color:var(--accent-text)}
 .fz-note.used{color:var(--muted)}
 
-/* lesson path */
-.path-tag{margin-left:auto}
-.bars .sg-chip.locked{opacity:.5;cursor:not-allowed}
-.bars .sg-chip.done:not([aria-pressed="true"]) i{color:var(--accent-text)}
-.lsn{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text-2)}
-.lsn.ok{border-color:var(--accent-strong);background:var(--accent-soft);color:var(--text)}
-.lsn i{margin-right:4px}.lsn.ok i{color:var(--accent-text)}
+
 /* share card */
 .shp{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0}
 .shp[hidden]{display:none}

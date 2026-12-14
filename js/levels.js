@@ -38,11 +38,6 @@ const FTL=(()=>{
   for(const s of[a,b])for(const i in s.ach)p.ach[i]=p.ach[i]?Math.min(p.ach[i],s.ach[i]):s.ach[i];
   return p};
 
- /* lesson path: the order of the Learn lessons, and the accuracy that unlocks the next one */
- const PASS=90;
- const PATH={km:['home','top','bottom','shift','consonants','vowels','signs','subs','indep','nums','words','days','months','prov'],en:['home','top','bottom','letters','words','nums','days','months']};
- const lessonKey=(lang,c)=>(lang==='en'?'EN · ':'')+c.l;
- const passedV=v=>v===1||v>=PASS;
  const pad=n=>String(n).padStart(2,'0');
  const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
  const gap=(a,b)=>Math.round((Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10))-Date.UTC(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)))/864e5);
@@ -95,7 +90,7 @@ LANGS.forEach(([l,LN,pre,sfx])=>{const a2=(g,id,name,desc,icon,prog)=>add(g+' ·
   if(!zen&&r.wpm>get('best'))set('best',num(r.wpm));
   if(!zen&&chars>=20){if(acc>get('bestAcc')&&num(r.sec)>=30)set('bestAcc',acc);if(acc>=100)set('flawless',get('flawless')+1)}
   if(ctx.con>get('bestCon'))set('bestCon',ctx.con);
-  if(r.mode==='learn'&&r.detail)p.learn[r.detail]=Math.max(p.learn[r.detail]||0,chars>=20?Math.max(2,Math.round(acc)):2);
+  if(r.mode==='learn'&&r.detail)p.learn[r.detail]=1;
   if(chars>=5){
    const base=Math.round(10+chars*.5);out.parts.push(['Typing',base]);
    if(!zen){const m=acc>=98?1.5:acc>=95?1.25:acc>=90?1:acc>=80?.75:.5,d=Math.round(base*(m-1));if(d)out.parts.push([d>0?'Accuracy bonus':'Accuracy penalty',d])}
@@ -128,17 +123,9 @@ LANGS.forEach(([l,LN,pre,sfx])=>{const a2=(g,id,name,desc,icon,prog)=>add(g+' ·
    p=apply(p,r,{pb}).p});
   return p;
  }
- const api={RANKS,ACH:A,GROUPS,MAXL,cost,total,levelOf,rankOf,info,streakNow,PASS,FZ_DAYS,
+ const api={RANKS,ACH:A,GROUPS,MAXL,cost,total,levelOf,rankOf,info,streakNow,FZ_DAYS,
   freeze:()=>freezeInfo(prog||empty()),
-  /* the lessons of one language in path order. cats = [{id,l}], lock = whether a lesson needs the one before it to be passed. */
-  path(lang,cats,lock){
-   const p=prog||empty(),ids=PATH[lang]||[],ordered=ids.map(id=>cats.find(c=>c.id===id)).filter(Boolean).concat(cats.filter(c=>!ids.includes(c.id)));
-   let next=-1;
-   const list=ordered.map((c,i)=>{const best=p.learn[lessonKey(lang,c)]||0;return{c,i,best,passed:passedV(best),open:true,next:false}});
-   list.forEach((x,i)=>{x.open=lock===false||i===0||x.passed||list[i-1].passed;if(next<0&&!x.passed)next=i});
-   if(next>=0)list[next].next=true;
-   return list;
-  },
+
   get state(){return prog||empty()},
    /* reset parts of the progress: o = {xp, ach, streak}. Test history is not touched. */
    reset(o){

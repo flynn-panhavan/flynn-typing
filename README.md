@@ -24,7 +24,7 @@ The admin is panha.flynnman@gmail.com, with a verified email. To change it, edit
     js/firebase-config.js    your Firebase web config
     js/router.js             smooth page changes (swaps the page in place, no reload)
     icons/, favicon.ico      app icon (tab, bookmarks, phone home screen)
-    js/levels.js             XP, levels, ranks, achievements, streak freeze and lesson path (kept per account)
+    js/levels.js             XP, levels, ranks, achievements, streak freeze (kept per account)
     js/share.js              the share card picture (canvas, made in the browser)
     js/cloud.js              sign-in state, live result sync, live site settings
     js/auth|verify|account|admin.js sign in, check-your-email, profile and admin pages
@@ -54,6 +54,3 @@ One missed day is forgiven: if you skip exactly one day, your next test keeps th
 
 ## Share card
 After a test, **Share card** draws a 1080 x 1350 picture (WPM or characters, accuracy, consistency, time, level and rank, Khmer line) in your accent colour. On phones it opens the share sheet with the image (Facebook, Telegram and so on); on a computer use **Save image**. Nothing is uploaded.
-
-## Lesson path
-Learn lessons follow an order (home row, top row, bottom row, ... for Khmer; see `PATH` in `js/levels.js`). A lesson opens when the one before it is passed: 90% accuracy with at least 20 correct characters. The best accuracy per lesson is kept in `learn` (the value 1 means "finished before accuracy was tracked" and counts as passed). Settings > Practice > Lesson path turns the lock off. Resetting Achievements also restarts the path.
