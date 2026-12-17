@@ -14,7 +14,7 @@
       ".read": "auth != null && auth.token.email == 'panha.flynnman@gmail.com' && auth.token.email_verified == true",
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
-        ".write": "auth != null && ((auth.token.email == 'panha.flynnman@gmail.com' && auth.token.email_verified == true) || (auth.uid == $uid && newData.exists() && data.child('blocked').val() == newData.child('blocked').val() && (data.exists() || root.child('config/app/allowSignup').val() != false)))",
+        ".write": "auth != null && ((auth.token.email == 'panha.flynnman@gmail.com' && auth.token.email_verified == true) || (auth.uid == $uid && newData.exists() && data.child('blocked').val() == newData.child('blocked').val() && (data.exists() || root.child('config/app/allowSignup').val() != false))) || (auth != null && auth.uid == $uid && !newData.exists() && data.child('blocked').val() != true)",
         ".validate": "newData.hasChildren(['email', 'createdAt'])",
         "name": { ".validate": "newData.isString() && newData.val().length <= 60" },
         "bio": { ".validate": "newData.isString() && newData.val().length <= 280" },

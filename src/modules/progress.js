@@ -1,10 +1,11 @@
 /* Progress page: totals and recent results from this browser */
 const $=id=>document.getElementById(id);
-const NAMES={time:'Time',words:'Words',quote:'Quote',learn:'Learn',zen:'Zen',custom:'Custom'};
-let filter='all';
+const NAMES={time:'Time',daily:'Daily',words:'Words',quote:'Quote',learn:'Learn',zen:'Zen',custom:'Custom'};
+let filter='all',lang=FT.prefs().lang==='en'?'en':'km';
+const langOf=r=>/^(EN · |English$)/.test(r.detail||'')?'en':'km';
 const dur=s=>s<60?s+' s':s<3600?Math.floor(s/60)+' min':(s/3600).toFixed(1)+' h';
 function render(){
- const all=FT.history(),list=filter==='all'?all:all.filter(r=>r.mode===filter);
+ const all=FT.history().filter(r=>langOf(r)===lang),list=filter==='all'?all:all.filter(r=>r.mode===filter);
  /* zen has no target text, so it is left out of speed and accuracy totals */
  const scored=list.filter(r=>r.mode!=='zen');
  const avg=k=>scored.length?Math.round(scored.reduce((a,r)=>a+(+r[k]||0),0)/scored.length):null;
@@ -25,5 +26,9 @@ function render(){
 $('filters').addEventListener('click',e=>{
  const b=e.target.closest('.sg-chip');if(!b)return;filter=b.dataset.mode;
  $('filters').querySelectorAll('.sg-chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render()});
-render();
+const langChips=$('langs').querySelectorAll('.sg-chip');
+const mark=()=>langChips.forEach(c=>c.setAttribute('aria-pressed',c.dataset.lang===lang));
+$('langs').addEventListener('click',e=>{
+ const b=e.target.closest('.sg-chip');if(!b)return;lang=b.dataset.lang;mark();render()});
+mark();render();
 FTR.listen(window,'ft:synced',render);FTC.on(render);

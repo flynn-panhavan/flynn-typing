@@ -8,15 +8,19 @@
 <script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
 <script>try{if(localStorage.getItem("flynn-typing.side")==="hidden")document.documentElement.classList.add("hide-side")}catch(e){}</script>
 <script>/* sign-in first: leave before the page paints */try{if(!JSON.parse(localStorage.getItem("flynn-typing.uid")||'""')&&JSON.parse(localStorage.getItem("flynn-typing.site")||"{}").requireSignIn!==false)location.replace("auth.html")}catch(e){}</script>
-<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../public/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../public/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="../public/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Flynn Typing">
+<meta property="og:description" content="Khmer and English typing test with the NiDA layout.">
+<meta property="og:image" content="https://YOUR-DOMAIN/public/share.png">
 <meta name="theme-color" content="#208179">
 <link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/fontawesome.min.css">
 <link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/solid.min.css">
 <link rel="stylesheet" href="../soft-glass/soft-glass.css">
-<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../src/styles/app.css">
 <script src="../soft-glass/soft-glass.js" defer></script>
 </head>
 <body data-gate>
@@ -24,12 +28,12 @@
   <nav class="sg-side" aria-label="Main" data-sg-nav>
     <a class="sg-brand" href="../index.html"><span class="sg-logo"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></span> Flynn Typing</a>
     <a class="sg-nav-b" href="../index.html"><i class="fa-solid fa-keyboard" aria-hidden="true"></i><span>Practice</span></a>
-    <a class="sg-nav-b" href="../pages/progress.html"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Progress</span></a>
-    <a class="sg-nav-b" href="../pages/levels.html"><i class="fa-solid fa-medal" aria-hidden="true"></i><span>Levels</span></a>
-    <a class="sg-nav-b" href="../pages/keyboard.html"><i class="fa-solid fa-map" aria-hidden="true"></i><span>Layout</span></a>
+    <a class="sg-nav-b" href="progress.html"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Progress</span></a>
+    <a class="sg-nav-b" href="levels.html"><i class="fa-solid fa-medal" aria-hidden="true"></i><span>Levels</span></a>
+    <a class="sg-nav-b" href="keyboard.html"><i class="fa-solid fa-map" aria-hidden="true"></i><span>Layout</span></a>
     <span class="sg-cap side-cap">Account</span>
     <a class="sg-nav-b" href="account.html"><i class="fa-solid fa-user" aria-hidden="true"></i><span>Account</span></a>
-    <a class="sg-nav-b" href="../pages/settings.html" aria-current="page"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+    <a class="sg-nav-b" href="settings.html" aria-current="page"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
     <a class="sg-nav-b nav-admin" id="nav-admin" href="admin.html" hidden><i class="fa-solid fa-user-shield" aria-hidden="true"></i><span>Admin</span></a>
   </nav>
   <div class="sg-main">
@@ -49,6 +53,13 @@
 <section class="sg-group is-caps" aria-labelledby="pr"><header id="pr"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Practice</header>
 <div class="sg-row"><div><strong>Keyboard hint</strong><div class="sg-small">Show the on-screen keyboard and the next key.</div></div><label class="sg-switch"><input type="checkbox" id="kb-pref" aria-label="Keyboard hint"><i></i></label></div>
 </section>
+<section class="sg-group is-caps" aria-labelledby="so"><header id="so"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Sound</header>
+<div class="sg-row"><div><strong>Typing sound</strong><div class="sg-small">Play a key sound while you type.</div></div><label class="sg-switch"><input type="checkbox" id="snd-on" aria-label="Typing sound"><i></i></label></div>
+<div class="sg-row"><div><strong>Switch type</strong><div class="sg-small">Linear is soft, tactile is crisp, clicky is sharp.</div></div><div class="sg-select snd-sel"><select id="snd-type" aria-label="Switch type"><option value="linear" data-icon="feather" data-desc="Soft and quiet">Linear</option><option value="tactile" data-icon="hand-pointer" data-desc="Crisp bump">Tactile</option><option value="clicky" data-icon="volume-high" data-desc="Sharp click">Clicky</option></select></div></div>
+<div class="sg-row"><div><strong>Volume</strong><div class="sg-small">How loud the keys are.</div></div><input type="range" id="snd-vol" min="0" max="100" step="5" aria-label="Volume"></div>
+<div class="sg-row"><div><strong>Mistake sound</strong><div class="sg-small">A low tone when you type the wrong key.</div></div><label class="sg-switch"><input type="checkbox" id="snd-err" aria-label="Mistake sound"><i></i></label></div>
+<div class="sg-row"><div><strong>Try it</strong><div class="sg-small">Hear the current sound.</div></div><button type="button" class="sg-btn sm" id="snd-test"><i class="fa-solid fa-play" aria-hidden="true"></i>Test</button></div>
+</section>
 <section class="sg-group is-caps" aria-labelledby="da"><header id="da"><i class="fa-solid fa-database" aria-hidden="true"></i> Data and privacy</header>
 <div class="sg-row"><div><strong>Storage</strong><div class="sg-small">Results stay in this browser. When you sign in, they are also saved to your account.</div></div><a class="sg-btn sm" href="account.html"><i class="fa-solid fa-user" aria-hidden="true"></i>Account</a></div>
 <div class="sg-row"><div><strong>Download a backup</strong><div class="sg-small">Save your results as a file you keep.</div></div><button type="button" class="sg-btn sm" id="export"><i class="fa-solid fa-download" aria-hidden="true"></i>Download</button></div>
@@ -64,12 +75,16 @@
 <script src="../js/vendor/firebase-app-compat.js"></script>
 <script src="../js/vendor/firebase-auth-compat.js"></script>
 <script src="../js/vendor/firebase-database-compat.js"></script>
-<script src="../js/firebase-config.js"></script>
-<script src="../js/store.js"></script>
-<script src="../js/cloud.js"></script>
-<script src="../js/levels.js"></script>
-<script src="../js/router.js"></script>
-<script src="../js/settings.js"></script>
-<script src="../js/shell.js"></script>
+<script src="../src/config/firebase-config.js"></script>
+<script src="../js/vendor/anime.umd.min.js"></script>
+<script src="../src/modules/motion.js"></script>
+<script src="../src/modules/store.js"></script>
+<script src="../src/modules/cloud.js"></script>
+<script src="../src/modules/levels.js"></script>
+<script src="../src/modules/router.js"></script>
+<script src="../src/modules/sound.js"></script>
+<script src="../src/modules/settings.js"></script>
+<script src="../src/modules/i18n.js"></script>
+<script src="../src/modules/shell.js"></script>
 </body>
 </html>

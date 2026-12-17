@@ -23,6 +23,7 @@ function buildKb(lang){
   MR[ri].forEach(m=>d.appendChild(mod(...m)));kb.appendChild(d)});
  const d=document.createElement('div');d.className='row';
  [['Ctrl',1.25],['Win',1.25],['Alt',1.25],['Space',8.75,' ','y'],[kbLang==='en'?'Alt':'AltGr',1.25,'altgr'],['Ctrl',1.25]].forEach(m=>d.appendChild(mod(...m)));kb.appendChild(d);
+ if(window.FTM)FTM.keys();
 }
 function hint(want){
  document.querySelectorAll('.k.h').forEach(e=>e.classList.remove('h'));

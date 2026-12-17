@@ -51,7 +51,7 @@ const FTL=(()=>{
 /* English stats live in the existing maps (the database rules only allow numbers there): modes['en:time'] = tests, modes['en~best'] = best WPM (Firebase keys cannot contain a dot), learn['EN · home row'] = lesson done */
 const isEn=r=>/^(EN · |English$)/.test((r&&r.detail)||'');
 const sv=(p,l,k)=>l==='en'?(p.modes['en~'+k]||0):p[k];
-const nModes=(p,l)=>Object.keys(p.modes).filter(k=>p.modes[k]>0&&(l==='en'?k.startsWith('en:'):!/[:~]/.test(k))).length,nLearn=(p,l)=>Object.keys(p.learn).filter(k=>l==='en'?k.startsWith('EN · '):!k.startsWith('EN · ')).length;
+const nModes=(p,l)=>Object.keys(p.modes).filter(k=>p.modes[k]>0&&!k.endsWith('daily')&&(l==='en'?k.startsWith('en:'):!/[:~]/.test(k))).length,nLearn=(p,l)=>Object.keys(p.learn).filter(k=>l==='en'?k.startsWith('EN · '):!k.startsWith('EN · ')).length;
 const lv=p=>levelOf(p.xp);
 const A=[];
 const add=(g,id,name,desc,icon,prog)=>A.push({g,id,name,desc,icon,prog});

@@ -8,15 +8,19 @@
 <script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
 <script>try{if(localStorage.getItem("flynn-typing.side")==="hidden")document.documentElement.classList.add("hide-side")}catch(e){}</script>
 <script>/* sign-in first: leave before the page paints */try{if(!JSON.parse(localStorage.getItem("flynn-typing.uid")||'""')&&JSON.parse(localStorage.getItem("flynn-typing.site")||"{}").requireSignIn!==false)location.replace("auth.html")}catch(e){}</script>
-<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../public/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../public/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="../public/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Flynn Typing">
+<meta property="og:description" content="Khmer and English typing test with the NiDA layout.">
+<meta property="og:image" content="https://YOUR-DOMAIN/public/share.png">
 <meta name="theme-color" content="#208179">
 <link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/fontawesome.min.css">
 <link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/solid.min.css">
 <link rel="stylesheet" href="../soft-glass/soft-glass.css">
-<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../src/styles/app.css">
 <script src="../soft-glass/soft-glass.js" defer></script>
 </head>
 <body data-gate>
@@ -24,12 +28,12 @@
   <nav class="sg-side" aria-label="Main" data-sg-nav>
     <a class="sg-brand" href="../index.html"><span class="sg-logo"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></span> Flynn Typing</a>
     <a class="sg-nav-b" href="../index.html"><i class="fa-solid fa-keyboard" aria-hidden="true"></i><span>Practice</span></a>
-    <a class="sg-nav-b" href="../pages/progress.html" aria-current="page"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Progress</span></a>
-    <a class="sg-nav-b" href="../pages/levels.html"><i class="fa-solid fa-medal" aria-hidden="true"></i><span>Levels</span></a>
-    <a class="sg-nav-b" href="../pages/keyboard.html"><i class="fa-solid fa-map" aria-hidden="true"></i><span>Layout</span></a>
+    <a class="sg-nav-b" href="progress.html" aria-current="page"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Progress</span></a>
+    <a class="sg-nav-b" href="levels.html"><i class="fa-solid fa-medal" aria-hidden="true"></i><span>Levels</span></a>
+    <a class="sg-nav-b" href="keyboard.html"><i class="fa-solid fa-map" aria-hidden="true"></i><span>Layout</span></a>
     <span class="sg-cap side-cap">Account</span>
     <a class="sg-nav-b" href="account.html"><i class="fa-solid fa-user" aria-hidden="true"></i><span>Account</span></a>
-    <a class="sg-nav-b" href="../pages/settings.html"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
+    <a class="sg-nav-b" href="settings.html"><i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span></a>
     <a class="sg-nav-b nav-admin" id="nav-admin" href="admin.html" hidden><i class="fa-solid fa-user-shield" aria-hidden="true"></i><span>Admin</span></a>
   </nav>
   <div class="sg-main">
@@ -40,7 +44,8 @@
     <main class="sg-page">
       <div class="sg-stack">
 <div class="sg-page-head"><div><h1 class="sg-h1 sm">Progress</h1><p class="sg-sub">Your results, saved in this browser. <span class="sg-kh" lang="km">វឌ្ឍនភាពរបស់អ្នក</span></p></div></div>
-<div class="sg-chips" id="filters" role="group" aria-label="Filter by mode"><button type="button" class="sg-chip" data-mode="all" aria-pressed="true">All</button><button type="button" class="sg-chip" data-mode="time" aria-pressed="false">Time</button><button type="button" class="sg-chip" data-mode="words" aria-pressed="false">Words</button><button type="button" class="sg-chip" data-mode="quote" aria-pressed="false">Quote</button><button type="button" class="sg-chip" data-mode="learn" aria-pressed="false">Learn</button><button type="button" class="sg-chip" data-mode="zen" aria-pressed="false">Zen</button><button type="button" class="sg-chip" data-mode="custom" aria-pressed="false">Custom</button></div>
+<div class="sg-chips" id="langs" role="group" aria-label="Filter by language"><button type="button" class="sg-chip" data-lang="km" aria-pressed="true">ខ្មែរ</button><button type="button" class="sg-chip" data-lang="en" aria-pressed="false">English</button></div>
+<div class="sg-chips" id="filters" role="group" aria-label="Filter by mode"><button type="button" class="sg-chip" data-mode="all" aria-pressed="true">All</button><button type="button" class="sg-chip" data-mode="time" aria-pressed="false">Time</button><button type="button" class="sg-chip" data-mode="daily" aria-pressed="false">Daily</button><button type="button" class="sg-chip" data-mode="words" aria-pressed="false">Words</button><button type="button" class="sg-chip" data-mode="quote" aria-pressed="false">Quote</button><button type="button" class="sg-chip" data-mode="learn" aria-pressed="false">Learn</button><button type="button" class="sg-chip" data-mode="zen" aria-pressed="false">Zen</button><button type="button" class="sg-chip" data-mode="custom" aria-pressed="false">Custom</button></div>
 <div class="sg-stats is-even cols-4"><div class="sg-stat"><span class="sg-icon-chip"><i class="fa-solid fa-trophy" aria-hidden="true"></i></span><div class="sg-stat-body"><span class="sg-stat-label">Best WPM</span><span class="sg-stat-value" id="s-best">–</span></div></div><div class="sg-stat"><span class="sg-icon-chip"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i></span><div class="sg-stat-body"><span class="sg-stat-label">Average WPM</span><span class="sg-stat-value" id="s-wpm">–</span></div></div><div class="sg-stat"><span class="sg-icon-chip"><i class="fa-solid fa-bullseye" aria-hidden="true"></i></span><div class="sg-stat-body"><span class="sg-stat-label">Average accuracy</span><span class="sg-stat-value" id="s-acc">–</span></div></div><div class="sg-stat"><span class="sg-icon-chip"><i class="fa-solid fa-clock" aria-hidden="true"></i></span><div class="sg-stat-body"><span class="sg-stat-label">Time typed</span><span class="sg-stat-value" id="s-time">–</span></div></div></div>
 <section class="sg-panel" aria-labelledby="recent">
   <div class="sg-panel-head"><h2 id="recent">Recent tests</h2><span class="sg-badge plain" id="count"></span></div>
@@ -54,12 +59,15 @@
 <script src="../js/vendor/firebase-app-compat.js"></script>
 <script src="../js/vendor/firebase-auth-compat.js"></script>
 <script src="../js/vendor/firebase-database-compat.js"></script>
-<script src="../js/firebase-config.js"></script>
-<script src="../js/store.js"></script>
-<script src="../js/cloud.js"></script>
-<script src="../js/levels.js"></script>
-<script src="../js/router.js"></script>
-<script src="../js/progress.js"></script>
-<script src="../js/shell.js"></script>
+<script src="../src/config/firebase-config.js"></script>
+<script src="../js/vendor/anime.umd.min.js"></script>
+<script src="../src/modules/motion.js"></script>
+<script src="../src/modules/store.js"></script>
+<script src="../src/modules/cloud.js"></script>
+<script src="../src/modules/levels.js"></script>
+<script src="../src/modules/router.js"></script>
+<script src="../src/modules/progress.js"></script>
+<script src="../src/modules/i18n.js"></script>
+<script src="../src/modules/shell.js"></script>
 </body>
 </html>

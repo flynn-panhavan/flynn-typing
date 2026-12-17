@@ -6,7 +6,7 @@ const FTC=(()=>{
  const source=valid(window.FT_FIREBASE_CONFIG)?'file':valid(local)?'browser':'';
  const config=source==='file'?window.FT_FIREBASE_CONFIG:source==='browser'?local:null;
  /* absolute, so it stays right after the router moves between /index.html and /pages/ */
- const root=new URL(document.querySelector('link[href$="css/app.css"]').getAttribute('href').replace('css/app.css',''),document.baseURI).href;
+ const root=new URL(document.querySelector('link[href$="src/styles/app.css"]').getAttribute('href').replace('src/styles/app.css',''),document.baseURI).href;
  let auth=null,db=null,user=null,known=false,notice='';
  let stopResults=null,stopBlock=null;
  const subs=[];

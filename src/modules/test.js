@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const seg=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter('km',{granularity:'grapheme'}):null;
 function clusters(s){if(seg)return [...seg.segment(s)].map(x=>({t:x.segment,i:x.index}));let o=[],i=0;for(const c of s){o.push({t:c,i});i+=c.length}return o}
-const MODES=[['time','stopwatch','Time'],['words','font','Words'],['quote','quote-left','Quote'],['learn','graduation-cap','Learn'],['zen','mountain','Zen'],['custom','pen','Custom']];
+const MODES=[['time','stopwatch','Time'],['daily','calendar-day','Daily'],['words','font','Words'],['quote','quote-left','Quote'],['learn','graduation-cap','Learn'],['zen','mountain','Zen'],['custom','pen','Custom']];
 const S={lang:'km',customEn:'Typing every day makes you faster and more accurate.',mode:'time',time:30,count:25,punct:false,nums:false,cat:'consonants',custom:'ភាសាខ្មែរ ជាភាសា ដ៏ស្រស់ស្អាត។ ខ្ញុំ ស្រឡាញ់ ប្រទេស កម្ពុជា។'};
 const en=()=>S.lang==='en',cats=()=>en()?CATS_EN:CATS,ck=()=>en()?'customEn':'custom';
 {const p=FT.prefs();
@@ -19,6 +19,17 @@ let W=[],idx=0,run=false,fin=false,t0=0,tm=null,tot=0,err=0,okc=0,prev=0,samples
 function gen(n){const a=[],L=en()?WORDS_EN:WORDS;for(let i=0;i<n;i++){let w=L[Math.random()*L.length|0];
  if(S.nums&&Math.random()<.15)w=en()?String(1+Math.random()*999|0):String(1+Math.random()*999|0).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
  if(S.punct&&Math.random()<.12)w+=en()?(Math.random()<.5?',':'.'):'។';a.push(w)}return a}
+/* daily challenge: the date (Cambodia time) seeds the text, so everyone gets the same one. It uses the built-in lists only. */
+const today=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+let day='';
+function seeded(s){let a=2166136261;for(const c of s)a=Math.imul(a^c.charCodeAt(0),16777619);
+ return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function daily(){
+ const r=seeded(day+S.lang),from=a=>a[r()*a.length|0];
+ if(en())return Array.from({length:40},()=>from(WORDS_EN));
+ const left=[...BASE.q];
+ return Array.from({length:4},()=>left.splice(r()*left.length|0,1)[0]).join(' ').split(/\s+/);
+}
 function setLang(l){S.lang=l;if(!cats().some(c=>c.id===S.cat))S.cat=cats()[0].id;save();buildKb(l);$('ct').value=S[ck()];$('khnote').hidden=en();ui();setup()}
 function chip(p,t,on,f,icon){
  const b=document.createElement('button');b.type='button';b.className='sg-chip';b.setAttribute('aria-pressed',on);
@@ -35,6 +46,7 @@ function ui(){
  $('g1').hidden=!(S.mode==='time'||S.mode==='words');
  $('bp').setAttribute('aria-pressed',S.punct);$('bn').setAttribute('aria-pressed',S.nums);
  $('cu').hidden=S.mode!=='custom';
+ if(window.FTM)FTM.chips();
 }
 function build(from){const w=$('words');for(let i=from;i<W.length;i++){const s=document.createElement('span');s.className='wd';s.id='w'+i;w.appendChild(s);paint(i,null,-1)}}
 function paint(i,v,st){
@@ -45,33 +57,43 @@ function paint(i,v,st){
  clusters(t).forEach(c=>{if(c.i+c.t.length<=ok)h+='<i class="c">'+esc(c.t)+'</i>';else{if(!car){h+='<b class="car"></b>';car=true}h+='<i'+(bad?' class="e"':'')+'>'+esc(c.t)+'</i>'}});
  if(!car)h+='<b class="car"></b>';e.innerHTML=h;
 }
-/* single scrolling line: the caret stays pinned at a fixed spot (even at the start) and the words glide under it */
-let tx=0,tgt=0,raf=0,lastF=0;
+/* single scrolling line: the caret stays pinned at a fixed spot (even at the start) and the words glide under it.
+   The glide is a critically damped spring (it keeps its speed from one key to the next, so a run of quick keys
+   flows as one motion instead of restarting the ease each time). The visible caret (#caret) is pinned by CSS;
+   the in-text .car is only a hidden marker used to measure where the next letter sits. */
+let tx=0,tgt=0,vx=0,raf=0,lastF=0,caretT=0;
 const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-function put(){$('words').style.transform='translate3d('+tx.toFixed(2)+'px,0,0)'}
+const OMEGA=22;/* higher = snappier (about 1/OMEGA seconds to catch up) */
+function put(){const d=window.devicePixelRatio||1;$('words').style.transform='translate3d('+(Math.round(tx*d)/d)+'px,0,0)'}
 function frame(now){
- const dt=Math.min(64,now-(lastF||now-16));lastF=now;
- tx+=(tgt-tx)*(1-Math.exp(-dt/85));
- if(Math.abs(tgt-tx)<.15){tx=tgt;put();raf=0;lastF=0;return}
+ const dt=Math.min(.05,(now-(lastF||now-16))/1000);lastF=now;
+ const a=tx-tgt,b=vx+OMEGA*a,e=Math.exp(-OMEGA*dt);
+ tx=tgt+(a+b*dt)*e;vx=(b-OMEGA*(a+b*dt))*e;
+ if(Math.abs(tgt-tx)<.1&&Math.abs(vx)<.5){tx=tgt;vx=0;put();raf=0;lastF=0;return}
  put();raf=requestAnimationFrame(frame)}
 function sc(snap){const w=$('words'),c=w.querySelector('.car');if(!c)return;
  const x=c.getBoundingClientRect().left-w.getBoundingClientRect().left;
  tgt=$('stage').clientWidth*.38-x;
- if(snap===true||calm()){cancelAnimationFrame(raf);raf=0;lastF=0;tx=tgt;put();return}
- if(!raf)raf=requestAnimationFrame(frame)}
+ if(snap===true||calm()){cancelAnimationFrame(raf);raf=0;lastF=0;vx=0;tx=tgt;put();return}
+ /* the caret holds steady while keys are coming and blinks again when you pause */
+ const cr=$('caret');if(cr){cr.classList.add('mv');clearTimeout(caretT);caretT=setTimeout(()=>cr.classList.remove('mv'),700)}
+ if(!raf){lastF=0;raf=requestAnimationFrame(frame)}}
 function nh(v){const t=W[idx];if(!t||!t.startsWith(v)){hint(null);return}hint(v===t?(idx<W.length-1?' ':null):t.slice(v.length))}
 function setup(){
+ const back=!$('res').hidden;
  clearInterval(tm);run=fin=false;idx=tot=err=okc=prev=0;t0=0;samples=[];lastSec=lastTot=lastErr=0;
  $('pg').style.transform='scaleX(0)';$('lw').textContent='0';$('la').textContent='100%';$('lstats').hidden=S.mode==='zen';document.body.classList.remove('typing');
- $('res').hidden=true;$('play').hidden=false;$('inp').value='';$('words').innerHTML='';tx=tgt=0;$('words').style.transform='none';
+ $('res').hidden=true;$('play').hidden=false;$('inp').value='';$('words').innerHTML='';tx=tgt=vx=0;$('words').style.transform='none';
  if(S.mode==='time')W=gen(120);else if(S.mode==='words')W=gen(S.count);
  else if(S.mode==='quote'){const Q=en()?QUOTES_EN:QUOTES;W=Q[Math.random()*Q.length|0].split(/\s+/)}
+ else if(S.mode==='daily'){day=today();W=daily()}
  else if(S.mode==='learn')W=cats().find(c=>c.id===S.cat).g();
  else if(S.mode==='custom')W=(S[ck()].trim()||(en()?'a':'ក')).split(/\s+/);else W=[];
- $('words').lang=S.lang==='en'?'en':'km';$('lt').textContent=(en()?'English':'Khmer')+(S.mode==='learn'?' · '+catLabel():'');
+ $('words').lang=S.lang==='en'?'en':'km';$('lt').textContent=(en()?'English':'Khmer')+(S.mode==='learn'?' · '+catLabel():S.mode==='daily'?' · '+day:'');
  $('live').textContent=S.mode==='time'?S.time:S.mode==='words'?'0/'+W.length:S.mode==='zen'?'Zen · press Enter to finish':'';
  if(S.mode==='zen'){$('words').innerHTML='<b class="car"></b>';hint(null)}else{build(0);paint(0,'');nh('')}
  sc(true);
+ if(window.FTM)FTM.words(back);
  $('inp').focus({preventScroll:true});
 }
 function commit(t,last){
@@ -128,7 +150,9 @@ function finish(){
  const v=$('inp').value;
  if(S.mode==='zen'){okc=[...v].length;tot=okc}else if(W[idx]&&W[idx].startsWith(v))okc+=[...v].length;
  const m=Math.max(sec,1)/60,wpm=Math.round(okc/5/m),raw=Math.round(tot/5/m),acc=tot?Math.max(0,Math.round(100*(1-err/tot))):100;
- const d0=S.mode==='time'?S.time+' s':S.mode==='words'?S.count+' words':S.mode==='learn'?catLabel():'';
+ /* personal bests are kept per detail, so it names everything that changes the difficulty */
+ const extra=(S.punct?' · punct':'')+(S.nums?' · nums':''),size=()=>[...W.join(' ')].length+' chars';
+ const d0=S.mode==='time'?S.time+' s'+extra:S.mode==='words'?S.count+' words'+extra:S.mode==='learn'?catLabel():S.mode==='daily'?day:S.mode==='quote'||S.mode==='custom'?size():'';
  const detail=en()?(d0?'EN · '+d0:'English'):d0;
  const prior=FT.history().filter(r=>r.mode===S.mode&&(r.detail||'')===detail&&r.mode!=='zen');
  const best=prior.length?Math.max(...prior.map(r=>r.wpm)):0,pb=S.mode!=='zen'&&wpm>0&&wpm>best;
@@ -147,6 +171,7 @@ function finish(){
  h+=FTL.resultHtml(lvl);
  h+='<div class="actions"><button type="button" class="sg-btn primary" id="nx"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>Next test <kbd>Tab</kbd></button><button type="button" class="sg-btn" id="shb"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i>Share card</button><a class="sg-btn" href="pages/progress.html">See progress</a></div><div class="shp" id="shp" hidden></div>';
  $('res').innerHTML=h;
+ if(window.FTM)FTM.results($('res'));
  FTL.announce(lvl);
  $('nx').onclick=setup;hint(null);
  FTS.wire($('shb'),$('shp'),()=>{const i=FTL.info(lvl.p.xp),d2=detail.replace(/^EN · /,'').replace(/^English$/,'');return{mode:S.mode,label:(MODES.find(x=>x[0]===S.mode)||[])[2]+(d2?' · '+d2:''),lang:S.lang,wpm,acc,con,chars:okc,sec:Math.round(sec),level:i.level,rank:i.rank.name,rankKm:i.rank.km,pb}});
@@ -160,10 +185,15 @@ $('inp').addEventListener('input',()=>{
  if(!run){run=true;t0=Date.now();tm=setInterval(tick,100);document.body.classList.add('typing')}
  if(S.mode==='zen'){$('words').textContent=v;const c=document.createElement('b');c.className='car';$('words').appendChild(c);sc();$('live').textContent=[...v].length+' chars · Enter to finish';return}
  if(v.includes(' ')){const t=v.split(' ')[0];if(!t){$('inp').value='';return}commit(t);return}
- if(v.length>prev){tot++;if(!W[idx].startsWith(v))err++}
+ /* judge only what this keystroke added, so one slip counts once */
+ let hit=null;
+ if(v.length>prev){tot++;hit=W[idx].slice(prev,v.length)===v.slice(prev);if(!hit){err++;FTSND.error()}}
  prev=v.length;paint(idx,v);sc();nh(v);
+ if(hit!==null&&window.FTM)FTM.key(idx,hit);
  if(idx===W.length-1&&v===W[idx]&&S.mode!=='time')commit(v,true);
 });
+const sndState=()=>{const on=FTSND.get().on;$('snd').setAttribute('aria-pressed',on);$('snd').querySelector('i').className='fa-solid fa-volume-'+(on?'high':'xmark')};
+$('snd').onclick=()=>{FTSND.set({on:!FTSND.get().on});sndState();$('inp').focus()};sndState();
 $('rs').onclick=setup;$('stage').onclick=()=>$('inp').focus();
 $('inp').onfocus=()=>{$('stage').classList.add('on');$('fo').hidden=true};$('inp').onblur=()=>{$('stage').classList.remove('on');if(!fin)$('fo').hidden=false};
 $('bp').onclick=()=>{S.punct=!S.punct;save();ui();setup()};$('bn').onclick=()=>{S.nums=!S.nums;save();ui();setup()};

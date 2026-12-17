@@ -86,9 +86,9 @@ $('cfg').addEventListener('input',()=>{
  SGS.toast({type:'ok',title:'Fields filled in',message:'Check them, then save.',key:'paste'});
 });
 if(FTC.config)fill(FTC.config);
-const SRC={file:['Published (js/firebase-config.js)','ok'],browser:['This browser only','warn']}[FTC.source]||['Not connected','warn'];
+const SRC={file:['Published (src/config/firebase-config.js)','ok'],browser:['This browser only','warn']}[FTC.source]||['Not connected','warn'];
 $('cfg-src').textContent=SRC[0];$('cfg-src').className='sg-badge '+SRC[1];
-$('cfg-lead').textContent=FTC.source==='file'?'Every visitor connects with the settings in js/firebase-config.js. Changes made here only affect this browser until you replace that file.':'This browser uses the settings saved here. Download firebase-config.js and upload it with the site so every member connects automatically.';
+$('cfg-lead').textContent=FTC.source==='file'?'Every visitor connects with the settings in src/config/firebase-config.js. Changes made here only affect this browser until you replace that file.':'This browser uses the settings saved here. Download firebase-config.js and upload it with the site so every member connects automatically.';
 $('cfg-remove').hidden=FTC.source!=='browser';
 $('cfg-form').onsubmit=e=>{e.preventDefault();const c=parse();if(!c)return;
  try{localStorage.setItem(FTC.LS,JSON.stringify(c));location.reload()}catch(x){fail(x)}};

@@ -9,9 +9,8 @@
 #words{position:relative;font-family:"Noto Sans Khmer","Khmer OS",system-ui,sans-serif;font-size:1.7rem;line-height:var(--lh);color:var(--muted);transition:transform .12s}
 .wd{display:inline-block;margin-right:.5em}.wd i{font-style:normal}.wd i.c{color:var(--text)}
 .wd i.e{color:var(--danger);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-.car{display:inline-block;width:2px;height:1.3em;background:var(--accent);vertical-align:middle;margin:0 -1px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.car{animation:none}#words{transition:none}}
+.car{display:inline-block;width:0;height:1.3em;vertical-align:middle;margin:0;visibility:hidden}
+@media (prefers-reduced-motion:reduce){#words{transition:none}}
 .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 #cu{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
 #cu textarea{flex:1;min-width:220px;min-height:80px}
@@ -74,7 +73,6 @@ body.typing .bars,body.typing .foot,body.typing .meta,body.typing .sg-page-head{
 body.typing .bars:hover,body.typing .meta:hover{opacity:1}
 .dot{opacity:.5;margin:0 2px}
 #words{font-size:1.85rem}
-.car{width:3px;border-radius:2px;margin:0 -1.5px;transition:transform .08s}
 
 /* Results */
 #res{display:flex;flex-direction:column;gap:22px;padding:6px 0}
@@ -104,7 +102,7 @@ body.typing .bars:hover,body.typing .meta:hover{opacity:1}
 #res .actions{margin-top:0}
 #res .actions kbd{margin-left:8px;font-size:.75em;opacity:.8}
 @media (max-width:600px){#live{font-size:28px}.rh{gap:28px}}
-@media (prefers-reduced-motion:reduce){.prog i,#stage,.car{transition:none}}
+@media (prefers-reduced-motion:reduce){.prog i,#stage{transition:none}}
 
 /* sidebar section caption (hidden in the phone tab bar) */
 .side-cap{display:block;padding:16px 12px 6px}
@@ -201,3 +199,58 @@ body.typing .hints{opacity:.18}
 .shp{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0}
 .shp[hidden]{display:none}
 .shimg{width:min(100%,360px);height:auto;border-radius:16px;box-shadow:var(--shadow-sm);border:1px solid var(--border)}
+
+/* delete account */
+.del-box{display:flex;flex-direction:column;gap:12px;max-width:360px}
+.del-box[hidden],#del-pw-row[hidden],#del-open[hidden]{display:none}
+#del-pw-row{display:flex;flex-direction:column;gap:6px}
+.del-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+
+/* document pages (privacy) */
+.doc{display:flex;flex-direction:column;gap:18px;width:100%;max-width:760px;margin-inline:auto}
+.doc-sec{display:flex;gap:14px;padding:20px}
+.doc-sec+.doc-sec{border-top:1px solid var(--border)}
+.doc-sec .sg-icon-chip{flex:none}
+.doc-sec>div{min-width:0}
+.doc-sec h2{margin:0 0 4px;font-size:1.05rem}
+.doc-sec p{margin:0;color:var(--text-2);line-height:1.7;overflow-wrap:anywhere}
+.doc-actions{display:flex;flex-wrap:wrap;gap:10px}
+.snd-sel{flex:0 0 190px;max-width:100%}
+@media (max-width:520px){.snd-sel{flex-basis:150px}}
+
+/* ---------- Motion (src/modules/motion.js, anime.js) ---------- */
+/* anime.js now builds the page entrance, so the older whole-page fade steps aside */
+:root:not([data-motion="calm"]).ftm .sg-page.ft-enter{animation:none}
+/* the typed letter glows once; a slip flashes (these classes sit on the one element that was just drawn) */
+@keyframes ft-hit{from{color:var(--accent-text)}to{color:var(--text)}}
+@keyframes ft-miss{0%{background:color-mix(in srgb,var(--danger) 38%,transparent)}100%{background:transparent}}
+.wd i.c.ft-hit{animation:ft-hit .32s ease-out}
+.wd i.e.ft-miss{animation:ft-miss .36s ease-out;border-radius:4px}
+:root[data-motion="calm"] :is(.ft-hit,.ft-miss){animation:none}
+/* on-screen keyboard: the hinted key lifts, the key you press sinks */
+.k{transition:background-color .16s,color .16s,border-color .16s,box-shadow .22s,transform .2s var(--spring)}
+.k.h{transform:translateY(-2px)}
+.k.pr{transition-duration:.05s;background:var(--accent-soft);color:var(--accent-text);border-color:var(--accent);transform:translateY(2px) scale(.96)}
+.k.h.pr{background:var(--accent-fill);color:var(--on-accent);transform:translateY(1px) scale(.97)}
+/* results: burst for a new personal best, chart dots scale from their centre */
+#res{position:relative}
+.ft-spark{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;pointer-events:none;z-index:2}
+.ft-spark.a{background:var(--accent)}.ft-spark.b{background:var(--accent-text)}
+.wchart .ed{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.k{transition:none}}
+
+/* ---------- Smoothness pass ---------- */
+/* the visible caret: pinned where the words glide under it; solid while you type, a soft fade blink when idle */
+#stage{position:relative}
+#caret{position:absolute;left:38%;top:50%;width:3px;height:calc(var(--lh) * .66);margin:calc(var(--lh) * -.33) 0 0 -1.5px;border-radius:2px;background:var(--accent);pointer-events:none;animation:car-blink 1.15s ease-in-out infinite}
+#caret.mv{animation:none;opacity:1}
+@keyframes car-blink{0%,100%{opacity:1}50%{opacity:.12}}
+@media (prefers-reduced-motion:reduce){#caret{animation:none}}
+/* focus mode: wait a beat before fading the chrome so the first keystrokes get every frame, and bring it back at once */
+body.typing :is(.sg-app .sg-side,.sg-app .sg-top,.bars,.meta,.foot,.hints,.sg-page-head){transition-delay:.45s;transition-timing-function:ease-out}
+body.typing :is(.sg-app .sg-side,.sg-app .sg-top,.bars,.meta,.foot,.hints,.sg-page-head):hover{transition-delay:0s}
+.hints{transition:opacity .25s}
+/* the theme's segmented buttons animated every property ("all"); only these change */
+.sg-seg button{transition:background-color .15s,color .15s,box-shadow .15s}
+/* page change: the old page eases out before the new one rises in (router.js) */

@@ -12,7 +12,7 @@ const FTR=(()=>{
  /* FTC.on subscriptions belong to the page that made them */
  if(typeof FTC!=='undefined'){const on=FTC.on;FTC.on=f=>{const off=on(f);api.cleanup(off);return off}}
 
- const SKIP=/(?:^|\/)(?:firebase[\w.-]*|store|cloud|levels|router|shell|soft-glass)\.js$/;
+ const SKIP=/(?:^|\/)(?:firebase[\w.-]*|anime[\w.-]*|motion|store|cloud|levels|router|shell|soft-glass)\.js$/;
  const PAGE=/(?:^|\/)(?:index|pages\/(?:progress|levels|keyboard|settings|account|admin))\.html$|\/$/;
  const shell=u=>u.origin===location.origin&&PAGE.test(u.pathname);
  const key=u=>u.origin+u.pathname;
@@ -38,6 +38,16 @@ const FTR=(()=>{
   clearTimeout(wait);
   if(id!==latest)return;
   root.classList.remove('ft-busy');
+  /* the old page eases out first (short, so a click never feels slow); skipped in Calm motion */
+  try{
+   const old=document.querySelector('.sg-main main.sg-page');
+   if(old&&root.dataset.motion!=='calm'&&!(matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)&&old.animate){
+    const out=old.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px)'}],{duration:120,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+    await out.finished.catch(()=>{});
+    if(id!==latest){out.cancel();return}
+    out.cancel();old.style.opacity='0';
+   }
+  }catch(e){}
   try{
    flush();
    if(push)history.pushState(null,'',u.href);
@@ -49,9 +59,10 @@ const FTR=(()=>{
    document.querySelector('[data-sg-nav]').innerHTML=d.querySelector('[data-sg-nav]').innerHTML;
    const adm=document.getElementById('nav-admin');if(adm)adm.hidden=!FTC.isAdmin();
    const tt=document.querySelector('.sg-top-title'),nt=d.querySelector('.sg-top-title');if(tt&&nt)tt.textContent=nt.textContent;
-   main.className=nm.className;main.innerHTML=nm.innerHTML;
+   main.className=nm.className;main.innerHTML=nm.innerHTML;main.style.removeProperty('opacity');
    scrollTo(0,0);main.scrollTop=0;
    if(window.SGS){if(SGS.select)SGS.select.init(main);if(SGS.tabs)SGS.tabs.init(main);if(SGS.appearance)SGS.appearance.set({})}
+   if(window.FTM)FTM.enter(main);
    const s=document.createElement('script');
    s.textContent='(()=>{\n'+page.code.join('\n;\n')+'\n})();';
    document.body.appendChild(s);s.remove();

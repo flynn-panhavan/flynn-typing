@@ -7,15 +7,19 @@
 <meta name="description" content="Flynn Typing: a Khmer typing test with the NiDA keyboard layout.">
 <script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
 <script>try{if(localStorage.getItem("flynn-typing.side")==="hidden")document.documentElement.classList.add("hide-side")}catch(e){}</script>
-<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../public/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../public/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="../public/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Flynn Typing">
+<meta property="og:description" content="Khmer and English typing test with the NiDA layout.">
+<meta property="og:image" content="https://YOUR-DOMAIN/public/share.png">
 <meta name="theme-color" content="#208179">
 <link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/fontawesome.min.css">
 <link rel="stylesheet" href="../soft-glass/vendor/fontawesome/css/solid.min.css">
 <link rel="stylesheet" href="../soft-glass/soft-glass.css">
-<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="../src/styles/app.css">
 <script src="../soft-glass/soft-glass.js" defer></script>
 </head>
 <body>
@@ -40,9 +44,12 @@
 <script src="../js/vendor/firebase-app-compat.js"></script>
 <script src="../js/vendor/firebase-auth-compat.js"></script>
 <script src="../js/vendor/firebase-database-compat.js"></script>
-<script src="../js/firebase-config.js"></script>
-<script src="../js/store.js"></script>
-<script src="../js/cloud.js"></script>
-<script src="../js/verify.js"></script>
+<script src="../src/config/firebase-config.js"></script>
+<script src="../js/vendor/anime.umd.min.js"></script>
+<script src="../src/modules/motion.js"></script>
+<script src="../src/modules/store.js"></script>
+<script src="../src/modules/cloud.js"></script>
+<script src="../src/modules/verify.js"></script>
+<script src="../src/modules/i18n.js"></script>
 </body>
 </html>

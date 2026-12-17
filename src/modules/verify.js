@@ -4,13 +4,13 @@ const say=(t,c)=>{const m=$('msg');m.className='sg-note'+(c?' '+c:'');m.textCont
 let wait=0;
 FTC.on(u=>{
  if(!u){location.replace('auth.html');return}
- if(u.emailVerified){location.replace('../index.html');return}
+ if(u.emailVerified){location.replace('../../index.html');return}
  $('vmail').textContent=u.email;
 });
 $('check').onclick=async()=>{
  SGS.busy($('check'),true);
  try{await FTC.user.reload();await FTC.auth.currentUser.getIdToken(true);
-  if(FTC.auth.currentUser.emailVerified)location.replace('../index.html');
+  if(FTC.auth.currentUser.emailVerified)location.replace('../../index.html');
   else say('Not verified yet. Open the link in the email first, then try again.','warn')}
  catch(e){say(e.message,'danger')}
  SGS.busy($('check'),false);

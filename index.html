@@ -8,15 +8,19 @@
 <script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
 <script>try{if(localStorage.getItem("flynn-typing.side")==="hidden")document.documentElement.classList.add("hide-side")}catch(e){}</script>
 <script>/* sign-in first: leave before the page paints */try{if(!JSON.parse(localStorage.getItem("flynn-typing.uid")||'""')&&JSON.parse(localStorage.getItem("flynn-typing.site")||"{}").requireSignIn!==false)location.replace("pages/auth.html")}catch(e){}</script>
-<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="public/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="public/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="public/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Flynn Typing">
+<meta property="og:description" content="Khmer and English typing test with the NiDA layout.">
+<meta property="og:image" content="https://YOUR-DOMAIN/public/share.png">
 <meta name="theme-color" content="#208179">
 <link rel="stylesheet" href="soft-glass/vendor/fontawesome/css/fontawesome.min.css">
 <link rel="stylesheet" href="soft-glass/vendor/fontawesome/css/solid.min.css">
 <link rel="stylesheet" href="soft-glass/soft-glass.css">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="src/styles/app.css">
 <script src="soft-glass/soft-glass.js" defer></script>
 </head>
 <body data-gate>
@@ -40,7 +44,7 @@
     <main class="sg-page">
       <div class="sg-stack type-page">
 <div class="sg-note" id="news" role="status" hidden></div>
-<div class="bars">
+<div class="bars" data-ftm="self">
   <div class="sg-chips" id="gl" role="group" aria-label="Language"></div>
   <div class="sg-chips" id="g2" role="group" aria-label="Mode"></div>
   <div class="sg-chips" id="g3" role="group" aria-label="Length or lesson"></div>
@@ -49,6 +53,7 @@
     <button type="button" class="sg-chip" id="bn" aria-pressed="false"><i class="fa-solid fa-hashtag" aria-hidden="true"></i>Numbers</button>
   </div>
   <div class="sg-chips" id="gk" role="group" aria-label="View">
+    <button type="button" class="sg-chip" id="snd" aria-label="Typing sound" title="Typing sound"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
     <button type="button" class="sg-chip" id="kbt" aria-pressed="true" aria-label="Keyboard hint" title="Keyboard hint"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></button>
   </div>
 </div>
@@ -62,15 +67,15 @@
     </div>
     <div class="prog" id="prog" aria-hidden="true"><i id="pg"></i></div>
     <div class="stagewrap">
-      <div id="stage"><div id="words" lang="km"></div></div>
+      <div id="stage"><div id="words" lang="km"></div><span class="caret" id="caret" aria-hidden="true"></span></div>
       <div class="fo" id="fo" aria-hidden="true"><i class="fa-solid fa-arrow-pointer"></i> Click here or start typing to focus</div>
     </div>
     <div class="restart"><button type="button" class="sg-icon-btn" id="rs" aria-label="Restart test" title="Restart test (Tab)"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button></div>
   </div>
   <div id="res" hidden></div>
 </section>
-<section class="kbc" id="kbc" aria-label="On-screen keyboard"><div id="kb" lang="km" aria-hidden="true"></div></section>
-<footer class="hints"><p><kbd>Tab</kbd> restart test</p><p><kbd>Esc</kbd> reset <span class="dot">·</span> <kbd>Enter</kbd> finish zen</p><p class="sg-small" id="khnote">Switch your computer to the Khmer keyboard first. AltGr = Right Alt (or Ctrl+Alt on Windows).</p></footer>
+<section class="kbc" id="kbc" data-ftm="self" aria-label="On-screen keyboard"><div id="kb" lang="km" aria-hidden="true"></div></section>
+<footer class="hints"><p><kbd>Tab</kbd> restart test</p><p><kbd>Esc</kbd> reset <span class="dot">·</span> <kbd>Enter</kbd> finish zen</p><p class="sg-small"><a href="pages/setup.html">Set up the Khmer keyboard</a> · <a href="pages/privacy.html">Privacy</a></p><p class="sg-small" id="khnote">Switch your computer to the Khmer keyboard first. AltGr = Right Alt (or Ctrl+Alt on Windows).</p></footer>
 <input id="inp" aria-label="Typing input" autocomplete="off" autocapitalize="off" spellcheck="false">
       </div>
     </main>
@@ -79,15 +84,19 @@
 <script src="js/vendor/firebase-app-compat.js"></script>
 <script src="js/vendor/firebase-auth-compat.js"></script>
 <script src="js/vendor/firebase-database-compat.js"></script>
-<script src="js/firebase-config.js"></script>
-<script src="js/store.js"></script>
-<script src="js/cloud.js"></script>
-<script src="js/levels.js"></script>
-<script src="js/router.js"></script>
-<script src="js/data.js"></script>
-<script src="js/keyboard.js"></script>
-<script src="js/share.js"></script>
-<script src="js/test.js"></script>
-<script src="js/shell.js"></script>
+<script src="src/config/firebase-config.js"></script>
+<script src="js/vendor/anime.umd.min.js"></script>
+<script src="src/modules/motion.js"></script>
+<script src="src/modules/store.js"></script>
+<script src="src/modules/cloud.js"></script>
+<script src="src/modules/levels.js"></script>
+<script src="src/modules/router.js"></script>
+<script src="src/modules/data.js"></script>
+<script src="src/modules/keyboard.js"></script>
+<script src="src/modules/share.js"></script>
+<script src="src/modules/sound.js"></script>
+<script src="src/modules/test.js"></script>
+<script src="src/modules/i18n.js"></script>
+<script src="src/modules/shell.js"></script>
 </body>
 </html>

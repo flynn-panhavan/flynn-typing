@@ -22,10 +22,10 @@ $('au-in').onclick=()=>mode(false);$('au-up').onclick=()=>mode(true);
 $('au-show').onchange=e=>{$('pw').type=$('pw2').type=e.target.checked?'text':'password'};
 if(!FTC.auth){$('au-setup').hidden=false;document.querySelectorAll('#au-form input,#au-submit,#au-google,#au-forgot').forEach(e=>e.disabled=true)}
 if(location.protocol==='file:')$('au-file').hidden=false;
-FTC.on(u=>{if(u&&!working)location.replace(u.emailVerified||!up?'../index.html':'verify.html');else if(!u&&FTC.notice)say(FTC.notice)});
+FTC.on(u=>{if(u&&!working)location.replace(u.emailVerified||!up?'../../index.html':'verify.html');else if(!u&&FTC.notice)say(FTC.notice)});
 async function run(button,fn){
  say('');working=true;SGS.busy(button,true);
- try{const to=await fn();location.replace(to||'../index.html')}
+ try{const to=await fn();location.replace(to||'../../index.html')}
  catch(e){working=false;SGS.busy(button,false);const m=MSG[e.code];say(m??e.message)}
 }
 /* wait until the profile is written (or refused) before leaving the page */
