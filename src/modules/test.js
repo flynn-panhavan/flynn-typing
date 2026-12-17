@@ -53,9 +53,17 @@ function paint(i,v,st){
  const t=W[i],e=$('w'+i);if(!e)return;
  if(v==null){e.innerHTML=st===1||st===0?'<i class="'+(st?'c':'e')+'">'+esc(t)+'</i>':esc(t);return}
  let ok=0;while(ok<t.length&&ok<v.length&&t[ok]===v[ok])ok++;
- const bad=v.length>ok;let h='',car=false;
- clusters(t).forEach(c=>{if(c.i+c.t.length<=ok)h+='<i class="c">'+esc(c.t)+'</i>';else{if(!car){h+='<b class="car"></b>';car=true}h+='<i'+(bad?' class="e"':'')+'>'+esc(c.t)+'</i>'}});
- if(!car)h+='<b class="car"></b>';e.innerHTML=h;
+ const bad=v.length>ok,cl=clusters(t),cls=bad?' class="e"':'';let h='',car=false;
+ /* progress follows every typed character, not just whole clusters: if you are part-way through a cluster
+    (the base letter of ស+ា, say), the typed part lights up and the caret moves on straight away instead of
+    waiting for the vowel. The cluster stays in the same text, split only by colour, so Khmer shaping is kept. */
+ let cs=ok;for(const c of cl)if(c.i<ok&&c.i+c.t.length>ok){cs=c.i;break}
+ cl.forEach(c=>{
+  const end=c.i+c.t.length;
+  if(end<=ok)h+='<i class="c">'+esc(c.t)+'</i>';
+  else if(c.i===cs&&cs<ok)h+='<i class="c pc">'+esc(t.slice(cs,ok))+'</i><i'+cls+'>'+esc(t.slice(ok,end))+'</i>';
+  else{if(!car&&cs===ok){h+='<b class="car"></b>';car=true}h+='<i'+cls+'>'+esc(c.t)+'</i>'}});
+ if(cs===ok&&!car)h+='<b class="car"></b>';e.innerHTML=h;
 }
 /* single scrolling line: the caret stays pinned at a fixed spot (even at the start) and the words glide under it.
    The glide is a critically damped spring (it keeps its speed from one key to the next, so a run of quick keys
@@ -71,8 +79,8 @@ function frame(now){
  tx=tgt+(a+b*dt)*e;vx=(b-OMEGA*(a+b*dt))*e;
  if(Math.abs(tgt-tx)<.1&&Math.abs(vx)<.5){tx=tgt;vx=0;put();raf=0;lastF=0;return}
  put();raf=requestAnimationFrame(frame)}
-function sc(snap){const w=$('words'),c=w.querySelector('.car');if(!c)return;
- const x=c.getBoundingClientRect().left-w.getBoundingClientRect().left;
+function sc(snap){const w=$('words'),c=w.querySelector('.car'),pc=c?null:w.querySelector('.pc');if(!c&&!pc)return;
+ const x=(c?c.getBoundingClientRect().left:pc.getBoundingClientRect().right)-w.getBoundingClientRect().left;
  tgt=$('stage').clientWidth*.38-x;
  if(snap===true||calm()){cancelAnimationFrame(raf);raf=0;lastF=0;vx=0;tx=tgt;put();return}
  /* the caret holds steady while keys are coming and blinks again when you pause */

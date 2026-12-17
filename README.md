@@ -74,3 +74,5 @@ Rules: only `transform` and `opacity` move; inline styles are removed when each 
 
 ## Smooth motion
 The typing line scrolls with a critically damped spring (`src/modules/test.js`, `OMEGA` sets how snappy it is, 22 by default), so speed carries over from one key to the next. The visible caret (`#caret`) is pinned at 38% of the line and blinks only when you pause; the `.car` inside the words is a hidden marker used for measuring. While you type, the menus fade after a short delay (`app.css`, "Smoothness pass") so the first keystrokes get every frame. Page changes ease the old page out (120 ms, `router.js`) before the new one rises in. All of it is off in Calm motion and for reduced-motion systems.
+
+Khmer progress is per character, not per cluster: while you are part-way through a cluster (the ស of ស+ា) the typed part lights up and the caret moves on at once. The cluster stays in one text run, split only by colour, so shaping is unchanged (`paint()` in `test.js`, `.pc` marks the part-typed piece).
