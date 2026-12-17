@@ -49,6 +49,12 @@ function ui(){
  if(window.FTM)FTM.chips();
 }
 function build(from){const w=$('words');for(let i=from;i<W.length;i++){const s=document.createElement('span');s.className='wd';s.id='w'+i;w.appendChild(s);paint(i,null,-1)}}
+/* width of a piece of text in the words' font (hidden helper, rebuilt when the words are cleared) */
+const mwc=new Map();let mz=null;
+function mw(x){
+ if(mwc.has(x))return mwc.get(x);
+ if(!mz||!mz.isConnected){mz=document.createElement('i');mz.setAttribute('aria-hidden','true');mz.style.cssText='position:absolute;visibility:hidden;white-space:pre;left:0;top:0;pointer-events:none';$('words').appendChild(mz)}
+ mz.textContent=x;const w=mz.getBoundingClientRect().width;if(mwc.size>400)mwc.clear();mwc.set(x,w);return w}
 function paint(i,v,st){
  const t=W[i],e=$('w'+i);if(!e)return;
  if(v==null){e.innerHTML=st===1||st===0?'<i class="'+(st?'c':'e')+'">'+esc(t)+'</i>':esc(t);return}
@@ -56,12 +62,18 @@ function paint(i,v,st){
  const bad=v.length>ok,cl=clusters(t),cls=bad?' class="e"':'';let h='',car=false;
  /* progress follows every typed character, not just whole clusters: if you are part-way through a cluster
     (the base letter of ស+ា, say), the typed part lights up and the caret moves on straight away instead of
-    waiting for the vowel. The cluster stays in the same text, split only by colour, so Khmer shaping is kept. */
+    waiting for the vowel. The font fuses a cluster into one glyph run (ក្រោ is one piece), so colouring part of it
+    would colour all of it. Instead the whole cluster stays in place (so nothing moves) and the characters typed
+    so far are drawn on top, shaped on their own (.mc / .pc in app.css). */
  let cs=ok;for(const c of cl)if(c.i<ok&&c.i+c.t.length>ok){cs=c.i;break}
  cl.forEach(c=>{
   const end=c.i+c.t.length;
   if(end<=ok)h+='<i class="c">'+esc(c.t)+'</i>';
-  else if(c.i===cs&&cs<ok)h+='<i class="c pc">'+esc(t.slice(cs,ok))+'</i><i'+cls+'>'+esc(t.slice(ok,end))+'</i>';
+  else if(c.i===cs&&cs<ok){
+   /* vowels like េ ែ ៃ are typed after the letter but drawn before it, so until they are typed the typed part
+      sits to the right of their empty slot; the slot is measured from the same text shaped with the vowel */
+   const T=t.slice(cs,ok),pre=(t.slice(ok,end).match(/[\u17C1-\u17C3]/g)||[]).join(''),sh=pre?Math.max(0,mw(T+pre)-mw(T)):0;
+   h+='<i class="mc"><i'+cls+'>'+esc(c.t)+'</i><i class="c pc"'+(sh?' style="left:'+sh.toFixed(2)+'px"':'')+'>'+esc(T)+'</i></i>'}
   else{if(!car&&cs===ok){h+='<b class="car"></b>';car=true}h+='<i'+cls+'>'+esc(c.t)+'</i>'}});
  if(cs===ok&&!car)h+='<b class="car"></b>';e.innerHTML=h;
 }

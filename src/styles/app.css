@@ -6,9 +6,9 @@
 #live{font-size:28px;font-weight:700;color:var(--accent-text);min-height:1.4em}
 #stage{--lh:3.4rem;height:calc(var(--lh) * 3);overflow:hidden;cursor:text}
 #stage:not(.on){opacity:.75}
-#words{position:relative;font-family:"Noto Sans Khmer","Khmer OS",system-ui,sans-serif;font-size:1.7rem;line-height:var(--lh);color:var(--muted);transition:transform .12s}
-.wd{display:inline-block;margin-right:.5em}.wd i{font-style:normal}.wd i.c{color:var(--text)}
-.wd i.e{color:var(--danger);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+#words{position:relative;font-family:"Noto Sans Khmer","Khmer OS",system-ui,sans-serif;font-size:1.7rem;line-height:var(--lh);color:var(--ft-upcoming,var(--muted));transition:transform .12s}
+.wd{display:inline-block;margin-right:.5em}.wd i{font-style:normal}.wd i.c{color:var(--ft-typed,var(--text))}
+.wd i.e{color:var(--ft-miss,var(--danger));text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 .car{display:inline-block;width:0;height:1.3em;vertical-align:middle;margin:0;visibility:hidden}
 @media (prefers-reduced-motion:reduce){#words{transition:none}}
 .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -223,8 +223,8 @@ body.typing .hints{opacity:.18}
 /* anime.js now builds the page entrance, so the older whole-page fade steps aside */
 :root:not([data-motion="calm"]).ftm .sg-page.ft-enter{animation:none}
 /* the typed letter glows once; a slip flashes (these classes sit on the one element that was just drawn) */
-@keyframes ft-hit{from{color:var(--accent-text)}to{color:var(--text)}}
-@keyframes ft-miss{0%{background:color-mix(in srgb,var(--danger) 38%,transparent)}100%{background:transparent}}
+@keyframes ft-hit{from{color:var(--ft-hit,var(--accent-text))}to{color:var(--ft-typed,var(--text))}}
+@keyframes ft-miss{0%{background:color-mix(in srgb,var(--ft-miss,var(--danger)) 38%,transparent)}100%{background:transparent}}
 .wd i.c.ft-hit{animation:ft-hit .32s ease-out}
 .wd i.e.ft-miss{animation:ft-miss .36s ease-out;border-radius:4px}
 :root[data-motion="calm"] :is(.ft-hit,.ft-miss){animation:none}
@@ -243,7 +243,7 @@ body.typing .hints{opacity:.18}
 /* ---------- Smoothness pass ---------- */
 /* the visible caret: pinned where the words glide under it; solid while you type, a soft fade blink when idle */
 #stage{position:relative}
-#caret{position:absolute;left:38%;top:50%;width:3px;height:calc(var(--lh) * .66);margin:calc(var(--lh) * -.33) 0 0 -1.5px;border-radius:2px;background:var(--accent);pointer-events:none;animation:car-blink 1.15s ease-in-out infinite}
+#caret{position:absolute;left:38%;top:50%;width:3px;height:calc(var(--lh) * .66);margin:calc(var(--lh) * -.33) 0 0 -1.5px;border-radius:2px;background:var(--ft-caret,var(--accent));pointer-events:none;animation:car-blink 1.15s ease-in-out infinite}
 #caret.mv{animation:none;opacity:1}
 @keyframes car-blink{0%,100%{opacity:1}50%{opacity:.12}}
 @media (prefers-reduced-motion:reduce){#caret{animation:none}}
@@ -254,3 +254,17 @@ body.typing :is(.sg-app .sg-side,.sg-app .sg-top,.bars,.meta,.foot,.hints,.sg-pa
 /* the theme's segmented buttons animated every property ("all"); only these change */
 .sg-seg button{transition:background-color .15s,color .15s,box-shadow .15s}
 /* page change: the old page eases out before the new one rises in (router.js) */
+/* a cluster you are part-way through: the full shape stays put, the typed part is drawn over it */
+.wd i.mc{position:relative;display:inline-block}
+.wd i.mc>i.pc{position:absolute;left:0;top:0;white-space:pre}
+
+/* Settings > Typing colours */
+.ct-prev{font-family:"Noto Sans Khmer","Khmer OS",system-ui,sans-serif;font-size:1.6rem;line-height:3.2rem;color:var(--ft-upcoming,var(--muted));padding:10px 16px;margin:4px 16px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm,12px);white-space:pre;overflow:hidden}
+.ct-prev .wd{margin-right:.6em}
+.ct-prev .pcar{display:inline-block;width:3px;height:1.3em;vertical-align:middle;border-radius:2px;background:var(--ft-caret,var(--accent));margin:0 .5em 0 -.3em}
+.ct-ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.ct-in{width:46px;height:36px;padding:2px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);cursor:pointer}
+.ct-in::-webkit-color-swatch-wrapper{padding:2px}.ct-in::-webkit-color-swatch{border:0;border-radius:7px}.ct-in::-moz-color-swatch{border:0;border-radius:7px}
+.ct-sw{width:28px;height:28px}
+.ct-sw[data-c=""]{--sw:var(--text);background:linear-gradient(135deg,var(--text) 50%,var(--muted) 50%)}
+.ct-sw[aria-pressed="true"]::after{font-size:11px}

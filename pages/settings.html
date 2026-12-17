@@ -7,6 +7,7 @@
 <meta name="description" content="Flynn Typing: a Khmer typing test with the NiDA keyboard layout.">
 <script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
 <script>try{if(localStorage.getItem("flynn-typing.side")==="hidden")document.documentElement.classList.add("hide-side")}catch(e){}</script>
+<script>/* typing colours: apply before the page paints */try{var c=(JSON.parse(localStorage.getItem("flynn-typing.prefs"))||{}).colors||{},r=document.documentElement,m={typed:["--ft-typed","--ft-hit"],upcoming:["--ft-upcoming"],miss:["--ft-miss"],caret:["--ft-caret"]};for(var k in m)if(/^#[0-9a-f]{6}$/i.test(c[k]||""))m[k].forEach(function(v){r.style.setProperty(v,c[k])})}catch(e){}</script>
 <script>/* sign-in first: leave before the page paints */try{if(!JSON.parse(localStorage.getItem("flynn-typing.uid")||'""')&&JSON.parse(localStorage.getItem("flynn-typing.site")||"{}").requireSignIn!==false)location.replace("auth.html")}catch(e){}</script>
 <link rel="icon" href="../public/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../public/favicon-32.png" sizes="32x32" type="image/png">
@@ -52,6 +53,14 @@
 </section>
 <section class="sg-group is-caps" aria-labelledby="pr"><header id="pr"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Practice</header>
 <div class="sg-row"><div><strong>Keyboard hint</strong><div class="sg-small">Show the on-screen keyboard and the next key.</div></div><label class="sg-switch"><input type="checkbox" id="kb-pref" aria-label="Keyboard hint"><i></i></label></div>
+</section>
+<section class="sg-group is-caps" aria-labelledby="ct"><header id="ct"><i class="fa-solid fa-font" aria-hidden="true"></i> Typing colours</header>
+<div class="ct-prev" id="ct-prev" lang="km" aria-hidden="true"><span class="wd"><i class="c">សួស្តី</i></span><span class="wd"><i class="c">ភ្នំ</i><i class="e">ព</i></span><b class="pcar"></b><span class="wd"><i class="u">ថ្ងៃនេះ</i></span><span class="wd"><i class="u">ល្អណាស់</i></span></div>
+<div class="sg-row"><div><strong>Running text</strong><div class="sg-small">The letters you have typed correctly.</div></div><div class="ct-ctl"><div class="sg-swatches" id="ct-presets" role="group" aria-label="Running text colour presets" style="gap:8px"></div><input class="ct-in" type="color" id="ct-typed" data-ct="typed" aria-label="Running text colour"><button type="button" class="sg-btn sm" data-ct-reset="typed" hidden>Default</button></div></div>
+<div class="sg-row"><div><strong>Coming up</strong><div class="sg-small">The words you still have to type.</div></div><div class="ct-ctl"><input class="ct-in" type="color" id="ct-upcoming" data-ct="upcoming" aria-label="Upcoming text colour"><button type="button" class="sg-btn sm" data-ct-reset="upcoming" hidden>Default</button></div></div>
+<div class="sg-row"><div><strong>Mistakes</strong><div class="sg-small">Letters you got wrong.</div></div><div class="ct-ctl"><input class="ct-in" type="color" id="ct-miss" data-ct="miss" aria-label="Mistake colour"><button type="button" class="sg-btn sm" data-ct-reset="miss" hidden>Default</button></div></div>
+<div class="sg-row"><div><strong>Caret</strong><div class="sg-small">The line that shows where you are.</div></div><div class="ct-ctl"><input class="ct-in" type="color" id="ct-caret" data-ct="caret" aria-label="Caret colour"><button type="button" class="sg-btn sm" data-ct-reset="caret" hidden>Default</button></div></div>
+<div class="sg-row"><div><strong>Reset colours</strong><div class="sg-small">Back to the theme's own colours. One colour is used in light and dark, so pick one that reads well on both.</div></div><button type="button" class="sg-btn sm" id="ct-reset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>Reset</button></div>
 </section>
 <section class="sg-group is-caps" aria-labelledby="so"><header id="so"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Sound</header>
 <div class="sg-row"><div><strong>Typing sound</strong><div class="sg-small">Play a key sound while you type.</div></div><label class="sg-switch"><input type="checkbox" id="snd-on" aria-label="Typing sound"><i></i></label></div>

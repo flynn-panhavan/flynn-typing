@@ -7,6 +7,7 @@
 <meta name="description" content="Khmer typing test with time, words, quote, learn, zen and custom modes and a NiDA keyboard hint.">
 <script>try{var p=JSON.parse(localStorage.getItem("soft-glass.appearance"))||{},d=document.documentElement;if(p.theme==="light"||p.theme==="dark")d.dataset.theme=p.theme;if(p.accent)d.dataset.accent=p.accent;if(p.motion)d.dataset.motion=p.motion;if(p.kh===false)d.classList.add("hide-kh")}catch(e){}</script>
 <script>try{if(localStorage.getItem("flynn-typing.side")==="hidden")document.documentElement.classList.add("hide-side")}catch(e){}</script>
+<script>/* typing colours: apply before the page paints */try{var c=(JSON.parse(localStorage.getItem("flynn-typing.prefs"))||{}).colors||{},r=document.documentElement,m={typed:["--ft-typed","--ft-hit"],upcoming:["--ft-upcoming"],miss:["--ft-miss"],caret:["--ft-caret"]};for(var k in m)if(/^#[0-9a-f]{6}$/i.test(c[k]||""))m[k].forEach(function(v){r.style.setProperty(v,c[k])})}catch(e){}</script>
 <script>/* sign-in first: leave before the page paints */try{if(!JSON.parse(localStorage.getItem("flynn-typing.uid")||'""')&&JSON.parse(localStorage.getItem("flynn-typing.site")||"{}").requireSignIn!==false)location.replace("pages/auth.html")}catch(e){}</script>
 <link rel="icon" href="public/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="public/favicon-32.png" sizes="32x32" type="image/png">

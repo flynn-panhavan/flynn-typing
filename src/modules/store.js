@@ -16,6 +16,12 @@ const FT=(()=>{
   addResult:r=>{const id=uid();setList(id,[id?{...r,p:true}:r,...list(id)]);if(typeof FTC!=='undefined')FTC.saveResult(r)},
   clearHistory:()=>{setList(uid(),[]);if(typeof FTC!=='undefined')FTC.clearResults()},
   site:()=>{const v=read(C,{});return v&&typeof v==='object'?v:{}},
-  setSite:v=>write(C,v)
+  setSite:v=>write(C,v),
+  /* typing colours (Settings > Typing colours): CSS variables on <html>, empty = the theme's own colour */
+  applyColors:()=>{
+   const c=prefs().colors||{},r=document.documentElement,M={typed:['--ft-typed','--ft-hit'],upcoming:['--ft-upcoming'],miss:['--ft-miss'],caret:['--ft-caret']};
+   Object.keys(M).forEach(k=>M[k].forEach(v=>/^#[0-9a-f]{6}$/i.test(c[k]||'')?r.style.setProperty(v,c[k]):r.style.removeProperty(v)));
+  }
  };
 })();
+try{FT.applyColors()}catch(e){}
