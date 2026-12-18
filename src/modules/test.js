@@ -70,9 +70,11 @@ function paint(i,v,st){
   const end=c.i+c.t.length;
   if(end<=ok)h+='<i class="c">'+esc(c.t)+'</i>';
   else if(c.i===cs&&cs<ok){
-   /* vowels like េ ែ ៃ are typed after the letter but drawn before it, so until they are typed the typed part
-      sits to the right of their empty slot; the slot is measured from the same text shaped with the vowel */
-   const T=t.slice(cs,ok),pre=(t.slice(ok,end).match(/[\u17C1-\u17C3]/g)||[]).join(''),sh=pre?Math.max(0,mw(T+pre)-mw(T)):0;
+   /* vowels like េ ែ ៃ are typed after the letter but drawn before it; so are the left halves of the split
+      vowels ើ ឿ ៀ ោ ៅ (the font draws េ first). Until they are typed the typed part sits to the right of that
+      empty slot; the slot is measured as the extra width the same text gets with a េ (or ែ ៃ) in front.
+      A coeng (្) typed but not yet followed by its letter is left out: alone it draws a stray mark. */
+   const T=t.slice(cs,ok).replace(/\u17D2$/,''),pre=(t.slice(ok,end).match(/[\u17BE-\u17C5]/g)||[]).map(v=>/[\u17C2\u17C3]/.test(v)?v:'\u17C1').join(''),sh=pre?Math.max(0,mw(T+pre)-mw(T)):0;
    h+='<i class="mc"><i'+cls+'>'+esc(c.t)+'</i><i class="c pc"'+(sh?' style="left:'+sh.toFixed(2)+'px"':'')+'>'+esc(T)+'</i></i>'}
   else{if(!car&&cs===ok){h+='<b class="car"></b>';car=true}h+='<i'+cls+'>'+esc(c.t)+'</i>'}});
  if(cs===ok&&!car)h+='<b class="car"></b>';e.innerHTML=h;
